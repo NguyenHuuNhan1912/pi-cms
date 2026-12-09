@@ -1,0 +1,58 @@
+{
+  "title": "Chào mừng trở lại!",
+  "description": "Đây là những gì mới trong kho kiến thức. {{count}} tài nguyên đã được thêm hoặc cập nhật trong tuần này.",
+  "newResource": "Tài nguyên mới",
+  "importQueued": "Đã đưa {{name}} vào hàng chờ nhập",
+  "importHint": "Nhập tài nguyên từ tệp JSON đã xuất",
+  "stats": {
+    "label": "Tổng quan kho kiến thức",
+    "snippets": "Code Snippets",
+    "components": "Base Components",
+    "helpers": "Common Helpers",
+    "categories": "Danh mục",
+    "week": "tuần này",
+    "month": "tháng này"
+  },
+  "recent": {
+    "title": "Tài nguyên mới thêm",
+    "description": "Những mục nhóm của bạn vừa lưu",
+    "resource": "Tài nguyên",
+    "language": "Ngôn ngữ",
+    "author": "Tác giả",
+    "added": "Ngày thêm"
+  },
+  "quickActions": {
+    "title": "Thao tác nhanh",
+    "description": "Tạo nội dung mới",
+    "newSnippet": "Snippet mới",
+    "newSnippetHint": "Lưu một đoạn code dùng lại được",
+    "newComponent": "Component mới",
+    "newComponentHint": "Viết tài liệu cho một UI component",
+    "newHelper": "Helper mới",
+    "newHelperHint": "Thêm một hàm tiện ích",
+    "writeTip": "Viết mẹo",
+    "writeTipHint": "Chia sẻ thủ thuật với nhóm",
+    "search": "Tìm kiếm mọi thứ",
+    "shortcut": "Phím tắt: {{key}}"
+  },
+  "mostUsed": {
+    "title": "Snippet dùng nhiều nhất",
+    "description": "Theo lượt sao chép trong 30 ngày qua",
+    "copies": "lượt chép",
+    "copiesOf": "{{count}} lượt chép",
+    "moreOptions": "Tùy chọn khác",
+    "viewAll": "Xem tất cả snippet",
+    "empty": "Chưa có snippet nào được sao chép."
+  },
+  "activity": {
+    "title": "Cập nhật gần đây",
+    "description": "Hoạt động trong toàn bộ kho kiến thức",
+    "viewLog": "Xem nhật ký",
+    "logComingSoon": "Nhật ký hoạt động đầy đủ sắp ra mắt.",
+    "updated": "đã cập nhật",
+    "edited": "đã chỉnh sửa",
+    "published": "đã xuất bản",
+    "tagged": "đã gắn thẻ",
+    "created": "đã tạo"
+  }
+}

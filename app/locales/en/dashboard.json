@@ -1,0 +1,58 @@
+{
+  "title": "Welcome back!",
+  "description": "Here’s what’s new in the knowledge base. {{count}} resources were added or updated this week.",
+  "newResource": "New resource",
+  "importQueued": "{{name}} was queued for import",
+  "importHint": "Import resources from a JSON export",
+  "stats": {
+    "label": "Knowledge base totals",
+    "snippets": "Code Snippets",
+    "components": "Base Components",
+    "helpers": "Common Helpers",
+    "categories": "Categories",
+    "week": "this week",
+    "month": "this month"
+  },
+  "recent": {
+    "title": "Recently added resources",
+    "description": "Latest items saved by your team",
+    "resource": "Resource",
+    "language": "Language",
+    "author": "Author",
+    "added": "Added"
+  },
+  "quickActions": {
+    "title": "Quick actions",
+    "description": "Create something new",
+    "newSnippet": "New snippet",
+    "newSnippetHint": "Save a reusable piece of code",
+    "newComponent": "New component",
+    "newComponentHint": "Document a base UI component",
+    "newHelper": "New helper",
+    "newHelperHint": "Add a utility function",
+    "writeTip": "Write a tip",
+    "writeTipHint": "Share a trick with the team",
+    "search": "Search everything",
+    "shortcut": "Shortcut: {{key}}"
+  },
+  "mostUsed": {
+    "title": "Most used snippets",
+    "description": "By copies in the last 30 days",
+    "copies": "copies",
+    "copiesOf": "{{count}} copies",
+    "moreOptions": "More options",
+    "viewAll": "View all snippets",
+    "empty": "No snippets have been copied yet."
+  },
+  "activity": {
+    "title": "Recently updated",
+    "description": "Activity across the knowledge base",
+    "viewLog": "View log",
+    "logComingSoon": "The full activity log is on the way.",
+    "updated": "updated",
+    "edited": "edited",
+    "published": "published",
+    "tagged": "tagged",
+    "created": "created"
+  }
+}

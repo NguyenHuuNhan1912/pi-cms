@@ -1,0 +1,103 @@
+{
+  "title": "Base Components",
+  "description": "Các khối UI dùng chung, có xem trước trực tiếp và mã nguồn sẵn sàng sao chép.",
+  "addComponent": "Thêm component",
+  "search": "Tìm component…",
+  "searchLabel": "Tìm component",
+  "filters": "Bộ lọc",
+  "sortBy": "Sắp xếp theo",
+  "sort": {
+    "featured": "Nổi bật",
+    "copies": "Sao chép nhiều nhất",
+    "updatedAt": "Cập nhật gần đây",
+    "name": "Tên A–Z"
+  },
+  "frameworkTabs": "Lọc theo framework",
+  "all": "Tất cả",
+  "copyComponent": "Sao chép component",
+  "selectItem": "Xem chi tiết {{name}}",
+  "editItem": "Sửa {{name}}",
+  "deleteItem": "Xóa {{name}}",
+  "deleteComponent": "Xóa component {{name}}",
+  "empty": {
+    "title": "Không tìm thấy component",
+    "description": "Thử từ khóa hoặc framework khác.",
+    "reset": "Xóa bộ lọc"
+  },
+  "detail": {
+    "meta": "{{path}} · Cập nhật {{time}} bởi {{name}}",
+    "close": "Đóng bảng",
+    "tabsLabel": "Chế độ xem component",
+    "tabs": {
+      "preview": "Xem trước",
+      "code": "Mã",
+      "props": "Props"
+    },
+    "stability": {
+      "stable": "Ổn định",
+      "beta": "Beta",
+      "deprecated": "Ngừng hỗ trợ"
+    },
+    "propsTable": {
+      "name": "Prop",
+      "type": "Kiểu",
+      "default": "Mặc định",
+      "required": "Bắt buộc"
+    },
+    "noProps": "Chưa có tài liệu props."
+  },
+  "preview": {
+    "save": "Lưu",
+    "email": "Email",
+    "deleteTitle": "Xóa snippet?",
+    "deleteDescription": "Không thể hoàn tác.",
+    "username": "Tên đăng nhập",
+    "usernameAvailable": "Tên đăng nhập khả dụng",
+    "usernameShort": "Nhập ít nhất 3 ký tự",
+    "failed": "Thất bại",
+    "autoSave": "Tự động lưu",
+    "compactMode": "Chế độ gọn",
+    "upload": "Đang tải lên",
+    "hoverMe": "Di chuột vào đây",
+    "tooltip": "Sao chép mã nguồn component",
+    "primary": "Chính",
+    "outline": "Viền",
+    "ghost": "Trong suốt",
+    "small": "Nhỏ",
+    "loading": "Đang tải",
+    "add": "Thêm"
+  },
+  "form": {
+    "createTitle": "Thêm component",
+    "editTitle": "Sửa component",
+    "description": "Chia sẻ một khối UI với cả nhóm. Mã nguồn được tô sáng cú pháp.",
+    "name": "Tên",
+    "namePlaceholder": "VD: Button",
+    "framework": "Framework",
+    "filePath": "Đường dẫn file",
+    "summary": "Mô tả",
+    "summaryPlaceholder": "Một dòng mô tả chức năng",
+    "code": "Mã nguồn",
+    "codePlaceholder": "Dán mã nguồn component…",
+    "submitCreate": "Thêm component",
+    "errors": {
+      "nameRequired": "Nhập tên component.",
+      "nameMax": "Tên không quá 60 ký tự.",
+      "filePathRequired": "Nhập đường dẫn file.",
+      "filePathFormat": "Dùng đường dẫn tương đối có phần mở rộng, VD: components/ui/button.tsx.",
+      "descriptionRequired": "Thêm mô tả một dòng.",
+      "descriptionMax": "Mô tả không quá 160 ký tự.",
+      "codeRequired": "Dán mã nguồn component."
+    }
+  },
+  "deleteDialog": {
+    "title": "Xóa {{name}}?",
+    "description": "Component và mã nguồn sẽ bị xóa với mọi người. Không thể hoàn tác.",
+    "confirm": "Xóa component"
+  },
+  "messages": {
+    "created": "Đã thêm {{name}}",
+    "updated": "Đã cập nhật {{name}}",
+    "deleted": "Đã xóa {{name}}"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "appName": "PI-CMS",
+  "appTagline": "Kho kiến thức lập trình",
+  "nav": {
+    "groups": {
+      "overview": "Tổng quan",
+      "knowledgeBase": "Kho kiến thức",
+      "organization": "Tổ chức",
+      "system": "Hệ thống"
+    },
+    "dashboard": "Bảng điều khiển",
+    "snippets": "Code Snippets",
+    "allSnippets": "Tất cả snippet",
+    "favorites": "Yêu thích",
+    "createNew": "Tạo mới",
+    "components": "Base Components",
+    "helpers": "Common Helpers",
+    "hooks": "Custom Hooks",
+    "apiExamples": "Ví dụ API",
+    "types": "TypeScript Types",
+    "configuration": "Cấu hình",
+    "tips": "Mẹo & Thủ thuật",
+    "categories": "Danh mục",
+    "tags": "Thẻ",
+    "collections": "Bộ sưu tập",
+    "users": "Người dùng",
+    "settings": "Cài đặt",
+    "toggleSubmenu": "Mở/đóng menu con {{name}}",
+    "collapse": "Thu gọn",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "expandSidebar": "Mở rộng thanh bên",
+    "openMenu": "Mở điều hướng",
+    "mainNavigation": "Điều hướng chính",
+    "home": "Trang chủ PI-CMS",
+    "switchWorkspace": "Đổi không gian làm việc",
+    "workspaceMembers": "Không gian · {{count}} thành viên"
+  },
+  "header": {
+    "breadcrumb": "Đường dẫn",
+    "search": "Tìm snippet, helper…",
+    "searchLabel": "Tìm kiếm (Command K)",
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống",
+    "notifications": "Thông báo",
+    "notificationsUnread": "Thông báo, {{count}} chưa đọc",
+    "newCount": "{{count}} mới",
+    "markAllRead": "Đánh dấu đã đọc",
+    "viewAllNotifications": "Xem tất cả thông báo",
+    "unread": "Chưa đọc",
+    "accountMenu": "Menu tài khoản",
+    "profile": "Hồ sơ",
+    "keyboardShortcuts": "Phím tắt",
+    "myFavorites": "Mục yêu thích",
+    "logout": "Đăng xuất"
+  },
+  "notifications": {
+    "commented": "<b>{{name}}</b> đã bình luận về <b>{{target}}</b>",
+    "approved": "<b>{{target}}</b> đã được duyệt và xuất bản",
+    "reviewedBy": "Người duyệt: {{name}}",
+    "addedToCollection": "<b>{{name}}</b> đã thêm bạn vào <b>{{target}}</b>",
+    "collectionResources": "Bộ sưu tập · {{count}} tài nguyên",
+    "weeklyDigest": "Bản tin tuần đã sẵn sàng",
+    "weeklyDigestSummary": "{{added}} tài nguyên mới, {{updated}} cập nhật"
+  },
+  "search": {
+    "placeholder": "Nhập lệnh hoặc từ khoá…",
+    "empty": "Không tìm thấy kết quả.",
+    "groups": {
+      "navigation": "Điều hướng",
+      "snippets": "Snippet",
+      "actions": "Thao tác"
+    }
+  },
+  "actions": {
+    "save": "Lưu",
+    "saveChanges": "Lưu thay đổi",
+    "cancel": "Huỷ",
+    "delete": "Xoá",
+    "edit": "Sửa",
+    "view": "Xem",
+    "duplicate": "Nhân bản",
+    "copy": "Sao chép",
+    "copied": "Đã chép!",
+    "copyCode": "Sao chép code",
+    "copyLink": "Sao chép liên kết",
+    "export": "Xuất",
+    "import": "Nhập",
+    "clear": "Xoá lọc",
+    "close": "Đóng",
+    "back": "Quay lại",
+    "viewAll": "Xem tất cả",
+    "seeAll": "Xem tất cả",
+    "undo": "Hoàn tác",
+    "more": "Thao tác khác",
+    "remove": "Gỡ bỏ",
+    "upload": "Tải lên",
+    "preview": "Xem trước"
+  },
+  "toast": {
+    "copied": "Đã sao chép vào clipboard",
+    "saved": "Đã lưu thay đổi",
+    "deleted": "Đã xoá",
+    "linkCopied": "Đã sao chép liên kết"
+  },
+  "table": {
+    "selected": "Đã chọn {{selected}}/{{total}}",
+    "showing": "Hiển thị {{from}}–{{to}}",
+    "showingOf": "Hiển thị {{from}}–{{to}} trên {{total}}",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "actions": "Thao tác",
+    "noResults": "Không có kết quả",
+    "noResultsHint": "Thử từ khoá khác hoặc xoá bộ lọc.",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "goToPage": "Đến trang {{page}}",
+    "selectAll": "Chọn tất cả",
+    "selectRow": "Chọn dòng"
+  },
+  "time": {
+    "minutesAgo": "{{count}} phút trước",
+    "hoursAgo": "{{count}} giờ trước",
+    "yesterday": "Hôm qua"
+  },
+  "enums": {
+    "resourceStatus": {
+      "published": "Đã xuất bản",
+      "draft": "Bản nháp",
+      "inReview": "Đang duyệt",
+      "archived": "Lưu trữ"
+    },
+    "visibility": {
+      "public": "Công khai",
+      "team": "Nhóm",
+      "private": "Riêng tư"
+    },
+    "visibilityHint": {
+      "public": "Mọi người trong không gian làm việc",
+      "team": "Chỉ thành viên Frontend Guild",
+      "private": "Chỉ mình bạn xem được"
+    },
+    "resourceType": {
+      "snippet": "Snippet",
+      "component": "Base Component",
+      "helper": "Common Helper",
+      "hook": "Custom Hook",
+      "apiExample": "Ví dụ API",
+      "type": "TypeScript Type",
+      "configuration": "Cấu hình",
+      "tip": "Mẹo"
+    },
+    "userRole": {
+      "admin": "Quản trị",
+      "editor": "Biên tập",
+      "viewer": "Người xem"
+    }
+  },
+  "comingSoon": {
+    "title": "{{name}} đang được xây dựng",
+    "description": "Mục này đang được chuẩn bị. Snippet, helper và mẹo đã sẵn sàng để dùng.",
+    "goToSnippets": "Xem snippet"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "backHome": "Về bảng điều khiển"
+  },
+  "error": {
+    "title": "Đã có lỗi xảy ra",
+    "description": "Đã xảy ra lỗi không mong muốn."
+  }
+}

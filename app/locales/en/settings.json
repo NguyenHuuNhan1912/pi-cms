@@ -1,0 +1,86 @@
+{
+  "title": "Settings",
+  "description": "Manage your workspace, appearance and personal preferences.",
+  "sectionsLabel": "Settings sections",
+  "nav": {
+    "general": "General",
+    "appearance": "Appearance",
+    "language": "Language",
+    "profile": "Profile",
+    "notifications": "Notifications"
+  },
+  "saved": "{{section}} settings saved",
+  "saveFailed": "Could not save. Please try again.",
+  "discarded": "Changes discarded",
+  "general": {
+    "title": "General",
+    "description": "Workspace details visible to all members.",
+    "workspaceName": "Workspace name",
+    "workspaceUrl": "Workspace URL",
+    "defaultLanguage": "Default code language",
+    "defaultLanguageHint": "Pre-selected when creating snippets.",
+    "defaultVisibility": "Default visibility",
+    "defaultVisibilityHint": "New resources are visible to this audience."
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Choose how PI-CMS looks on this device.",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "density": "Interface density",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "codeFontSize": "Code font size",
+    "codeFontSizeValue": "{{size}} px — JetBrains Mono",
+    "lineNumbers": "Show line numbers in code blocks",
+    "lineNumbersHint": "Applies to snippet previews and editors.",
+    "previewHint": "Changes preview instantly; Cancel restores the last saved look."
+  },
+  "language": {
+    "title": "Language",
+    "description": "Interface language and regional formats.",
+    "interfaceLanguage": "Interface language",
+    "vi": "Vietnamese",
+    "en": "English",
+    "dateFormat": "Date format",
+    "timeZone": "Time zone"
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "How teammates see you across PI-CMS.",
+    "uploadPhoto": "Upload photo",
+    "removePhoto": "Remove",
+    "photoHint": "PNG or JPG, at least 256 × 256 px.",
+    "photoInvalid": "Choose a PNG or JPG image under 2 MB.",
+    "fullName": "Full name",
+    "email": "Email",
+    "emailHint": "Managed by your SSO provider.",
+    "role": "Role",
+    "roleHint": {
+      "admin": "Can manage users and settings",
+      "editor": "Can create and edit resources",
+      "viewer": "Can browse and copy resources"
+    },
+    "jobTitle": "Job title",
+    "bio": "Bio",
+    "bioPlaceholder": "A sentence or two about what you work on.",
+    "nameRequired": "Enter your full name.",
+    "tooLong": "Use {{max}} characters or fewer."
+  },
+  "notifications": {
+    "title": "Notification preferences",
+    "description": "Choose what you hear about and where.",
+    "comments": "Comments on my resources",
+    "commentsHint": "When someone comments on a snippet, component or tip you own.",
+    "snippetUpdates": "Updates to snippets I use",
+    "snippetUpdatesHint": "When a snippet you copied in the last 30 days changes.",
+    "reviewRequests": "Review requests",
+    "reviewRequestsHint": "When a teammate asks you to review a draft.",
+    "weeklyDigest": "Weekly email digest",
+    "weeklyDigestHint": "A Monday summary of what was added.",
+    "productUpdates": "Product updates",
+    "productUpdatesHint": "News about PI-CMS features."
+  }
+}

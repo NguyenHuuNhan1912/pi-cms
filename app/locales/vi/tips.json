@@ -1,0 +1,90 @@
+{
+  "title": "Mẹo & Thủ thuật",
+  "description": "Bài viết ngắn, thực tế, kèm ví dụ code — do cả nhóm viết, cho cả nhóm đọc.",
+  "writeTip": "Viết mẹo",
+  "listLabel": "Bài viết",
+  "statusTabs": "Lọc theo trạng thái",
+  "all": "Tất cả",
+  "search": "Tìm bài viết…",
+  "searchLabel": "Tìm bài viết",
+  "categoryFilter": "Lọc theo danh mục",
+  "allCategories": "Tất cả danh mục",
+  "minRead_one": "{{count}} phút đọc",
+  "minRead_other": "{{count}} phút đọc",
+  "minutes_one": "{{count}} phút",
+  "minutes_other": "{{count}} phút",
+  "showing": "Hiển thị {{from}}–{{to}} trong {{total}} bài viết",
+  "actionsFor": "Thao tác cho {{title}}",
+  "featured": {
+    "badge": "Nổi bật tuần này",
+    "stats": "{{readers}} đồng đội đã đọc · {{votes}} lượt thấy hữu ích",
+    "read": "Đọc bài"
+  },
+  "table": {
+    "article": "Bài viết",
+    "category": "Danh mục",
+    "tags": "Thẻ",
+    "readingTime": "Thời gian đọc",
+    "author": "Tác giả",
+    "updated": "Cập nhật",
+    "status": "Trạng thái",
+    "actions": "Thao tác"
+  },
+  "empty": {
+    "title": "Không tìm thấy bài viết",
+    "description": "Thử từ khóa, trạng thái hoặc danh mục khác.",
+    "reset": "Xóa bộ lọc"
+  },
+  "article": {
+    "allTips": "Tất cả mẹo",
+    "byline": "{{role}} · Cập nhật {{date}}",
+    "avoid": "Tránh",
+    "prefer": "Nên dùng",
+    "helpful": "Bài viết có hữu ích không?",
+    "yes": "Có · {{count}}",
+    "no": "Không",
+    "onThisPage": "Trong trang này",
+    "moreTips": "Mẹo khác"
+  },
+  "notFound": {
+    "title": "Không tìm thấy bài viết",
+    "description": "Mẹo này có thể đã bị xóa hoặc đường dẫn không đúng."
+  },
+  "form": {
+    "createTitle": "Viết mẹo",
+    "editTitle": "Sửa mẹo",
+    "description": "Bắt đầu với những thông tin chính. Mẹo mới được lưu nháp cho đến khi được duyệt.",
+    "title": "Tiêu đề",
+    "titlePlaceholder": "VD: Đừng dùng index của mảng làm key trong React",
+    "summary": "Tóm tắt",
+    "summaryPlaceholder": "Một dòng hiển thị trong danh sách",
+    "lead": "Đoạn mở đầu",
+    "leadPlaceholder": "Vì sao đồng đội nên đọc bài này?",
+    "category": "Danh mục",
+    "categoryPlaceholder": "Chọn",
+    "readingMinutes": "Thời gian đọc (phút)",
+    "status": "Trạng thái",
+    "tags": "Thẻ",
+    "tagsPlaceholder": "react, performance",
+    "submitCreate": "Tạo bản nháp",
+    "errors": {
+      "titleRequired": "Nhập tiêu đề.",
+      "titleMax": "Tiêu đề không quá 90 ký tự.",
+      "summaryRequired": "Thêm tóm tắt một dòng.",
+      "summaryMax": "Tóm tắt không quá 120 ký tự.",
+      "leadRequired": "Viết một đoạn mở đầu ngắn.",
+      "categoryRequired": "Chọn danh mục.",
+      "readingMinutes": "Nhập số nguyên từ 1 đến 60."
+    }
+  },
+  "deleteDialog": {
+    "title": "Xóa bài viết này?",
+    "description": "“{{title}}” sẽ bị xóa với mọi người. Không thể hoàn tác.",
+    "confirm": "Xóa bài viết"
+  },
+  "messages": {
+    "created": "Đã tạo bản nháp",
+    "updated": "Đã cập nhật bài viết",
+    "deleted": "Đã xóa bài viết"
+  }
+}

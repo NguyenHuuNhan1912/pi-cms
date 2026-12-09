@@ -1,0 +1,90 @@
+{
+  "title": "Tips & Tricks",
+  "description": "Short, practical articles with code examples — written by the team, for the team.",
+  "writeTip": "Write a tip",
+  "listLabel": "Articles",
+  "statusTabs": "Filter by status",
+  "all": "All",
+  "search": "Search articles…",
+  "searchLabel": "Search articles",
+  "categoryFilter": "Filter by category",
+  "allCategories": "All categories",
+  "minRead_one": "{{count}} min read",
+  "minRead_other": "{{count}} min read",
+  "minutes_one": "{{count}} min",
+  "minutes_other": "{{count}} min",
+  "showing": "Showing {{from}}–{{to}} of {{total}} articles",
+  "actionsFor": "Actions for {{title}}",
+  "featured": {
+    "badge": "Featured this week",
+    "stats": "Read by {{readers}} teammates · {{votes}} helpful votes",
+    "read": "Read article"
+  },
+  "table": {
+    "article": "Article",
+    "category": "Category",
+    "tags": "Tags",
+    "readingTime": "Reading time",
+    "author": "Author",
+    "updated": "Updated",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "empty": {
+    "title": "No articles found",
+    "description": "Try another keyword, status or category.",
+    "reset": "Clear filters"
+  },
+  "article": {
+    "allTips": "All tips",
+    "byline": "{{role}} · Updated {{date}}",
+    "avoid": "Avoid",
+    "prefer": "Prefer",
+    "helpful": "Was this helpful?",
+    "yes": "Yes · {{count}}",
+    "no": "No",
+    "onThisPage": "On this page",
+    "moreTips": "More tips"
+  },
+  "notFound": {
+    "title": "Article not found",
+    "description": "This tip may have been deleted or the link is wrong."
+  },
+  "form": {
+    "createTitle": "Write a tip",
+    "editTitle": "Edit tip",
+    "description": "Start with the essentials. New tips are saved as drafts until reviewed.",
+    "title": "Title",
+    "titlePlaceholder": "e.g. Stop using array index as React keys",
+    "summary": "Summary",
+    "summaryPlaceholder": "One line shown in the list",
+    "lead": "Lead paragraph",
+    "leadPlaceholder": "Why should a teammate read this?",
+    "category": "Category",
+    "categoryPlaceholder": "Choose",
+    "readingMinutes": "Reading time (min)",
+    "status": "Status",
+    "tags": "Tags",
+    "tagsPlaceholder": "react, performance",
+    "submitCreate": "Create draft",
+    "errors": {
+      "titleRequired": "Enter a title.",
+      "titleMax": "Keep the title under 90 characters.",
+      "summaryRequired": "Add a one-line summary.",
+      "summaryMax": "Keep the summary under 120 characters.",
+      "leadRequired": "Write a short lead paragraph.",
+      "categoryRequired": "Choose a category.",
+      "readingMinutes": "Use a whole number from 1 to 60."
+    }
+  },
+  "deleteDialog": {
+    "title": "Delete this article?",
+    "description": "“{{title}}” will be removed for everyone. This can’t be undone.",
+    "confirm": "Delete article"
+  },
+  "messages": {
+    "created": "Draft created",
+    "updated": "Article updated",
+    "deleted": "Article deleted"
+  }
+}

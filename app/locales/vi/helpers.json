@@ -1,0 +1,63 @@
+{
+  "title": "Common Helpers",
+  "description": "Các hàm tiện ích thuần, có chữ ký kiểu rõ ràng, sẵn sàng dán vào mọi dự án.",
+  "importFromFile": "Nhập từ file",
+  "addHelper": "Thêm hàm",
+  "filtersLabel": "Bộ lọc hàm tiện ích",
+  "categories": "Danh mục",
+  "allHelpers": "Tất cả hàm",
+  "language": "Ngôn ngữ",
+  "search": "Tìm hàm hoặc chữ ký…",
+  "searchLabel": "Tìm hàm tiện ích",
+  "count_one": "{{count}} hàm",
+  "count_other": "{{count}} hàm",
+  "sortLabel": "Sắp xếp hàm",
+  "sortPrefix": "Sắp xếp:",
+  "sort": {
+    "copies": "Sao chép nhiều",
+    "updatedAt": "Mới cập nhật",
+    "name": "Tên A–Z"
+  },
+  "copies_one": "{{value}} lượt chép",
+  "copies_other": "{{value}} lượt chép",
+  "copyHelper": "Sao chép hàm",
+  "expand": "Mở rộng {{name}}",
+  "collapse": "Thu gọn {{name}}",
+  "sig": "Sig",
+  "empty": {
+    "title": "Không có hàm phù hợp",
+    "description": "Thử từ khóa, danh mục hoặc ngôn ngữ khác.",
+    "reset": "Đặt lại bộ lọc"
+  },
+  "form": {
+    "title": "Thêm hàm tiện ích",
+    "description": "Chỉ hàm thuần: không import framework, đầu vào và đầu ra có kiểu.",
+    "name": "Tên hàm",
+    "language": "Ngôn ngữ",
+    "category": "Danh mục",
+    "categoryPlaceholder": "Chọn danh mục",
+    "summary": "Mô tả",
+    "summaryPlaceholder": "Một dòng mô tả giá trị trả về",
+    "signature": "Chữ ký",
+    "fileName": "Tên file",
+    "code": "Mã nguồn",
+    "codePlaceholder": "Dán mã hàm và ví dụ sử dụng…",
+    "tags": "Thẻ",
+    "tagsPlaceholder": "i18n, number",
+    "submit": "Thêm hàm",
+    "errors": {
+      "nameRequired": "Nhập tên hàm.",
+      "nameFormat": "Dùng tên định danh hợp lệ, VD: formatCurrency.",
+      "categoryRequired": "Chọn danh mục.",
+      "descriptionRequired": "Thêm mô tả một dòng.",
+      "descriptionMax": "Mô tả không quá 160 ký tự.",
+      "signatureRequired": "Nhập chữ ký, VD: (value: number) => string.",
+      "fileNameRequired": "Nhập tên file.",
+      "codeRequired": "Dán mã nguồn của hàm."
+    }
+  },
+  "messages": {
+    "created": "Đã thêm {{name}}",
+    "fileTooLarge": "File quá lớn để nhập (tối đa 256 KB)."
+  }
+}

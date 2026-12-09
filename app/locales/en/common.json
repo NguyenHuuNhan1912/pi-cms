@@ -1,0 +1,174 @@
+{
+  "appName": "PI-CMS",
+  "appTagline": "Developer knowledge base",
+  "nav": {
+    "groups": {
+      "overview": "Overview",
+      "knowledgeBase": "Knowledge Base",
+      "organization": "Organization",
+      "system": "System"
+    },
+    "dashboard": "Dashboard",
+    "snippets": "Code Snippets",
+    "allSnippets": "All snippets",
+    "favorites": "Favorites",
+    "createNew": "Create new",
+    "components": "Base Components",
+    "helpers": "Common Helpers",
+    "hooks": "Custom Hooks",
+    "apiExamples": "API Examples",
+    "types": "TypeScript Types",
+    "configuration": "Configuration",
+    "tips": "Tips & Tricks",
+    "categories": "Categories",
+    "tags": "Tags",
+    "collections": "Collections",
+    "users": "Users",
+    "settings": "Settings",
+    "toggleSubmenu": "Toggle {{name}} submenu",
+    "collapse": "Collapse",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openMenu": "Open navigation",
+    "mainNavigation": "Main navigation",
+    "home": "PI-CMS home",
+    "switchWorkspace": "Switch workspace",
+    "workspaceMembers": "Workspace · {{count}} members"
+  },
+  "header": {
+    "breadcrumb": "Breadcrumb",
+    "search": "Search snippets, helpers…",
+    "searchLabel": "Search (Command K)",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {{count}} unread",
+    "newCount": "{{count}} new",
+    "markAllRead": "Mark all as read",
+    "viewAllNotifications": "View all notifications",
+    "unread": "Unread",
+    "accountMenu": "Account menu",
+    "profile": "Profile",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "myFavorites": "My favorites",
+    "logout": "Log out"
+  },
+  "notifications": {
+    "commented": "<b>{{name}}</b> commented on <b>{{target}}</b>",
+    "approved": "<b>{{target}}</b> was approved and published",
+    "reviewedBy": "Reviewed by {{name}}",
+    "addedToCollection": "<b>{{name}}</b> added you to <b>{{target}}</b>",
+    "collectionResources": "Collection · {{count}} resources",
+    "weeklyDigest": "Weekly digest is ready",
+    "weeklyDigestSummary": "{{added}} resources added, {{updated}} updated"
+  },
+  "search": {
+    "placeholder": "Type a command or search…",
+    "empty": "No results found.",
+    "groups": {
+      "navigation": "Navigation",
+      "snippets": "Snippets",
+      "actions": "Actions"
+    }
+  },
+  "actions": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "duplicate": "Duplicate",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copyCode": "Copy code",
+    "copyLink": "Copy link",
+    "export": "Export",
+    "import": "Import",
+    "clear": "Clear",
+    "close": "Close",
+    "back": "Back",
+    "viewAll": "View all",
+    "seeAll": "See all",
+    "undo": "Undo",
+    "more": "More actions",
+    "remove": "Remove",
+    "upload": "Upload",
+    "preview": "Preview"
+  },
+  "toast": {
+    "copied": "Copied to clipboard",
+    "saved": "Changes saved",
+    "deleted": "Deleted",
+    "linkCopied": "Link copied"
+  },
+  "table": {
+    "selected": "{{selected}} of {{total}} selected",
+    "showing": "Showing {{from}}–{{to}}",
+    "showingOf": "Showing {{from}}–{{to}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "actions": "Actions",
+    "noResults": "No results",
+    "noResultsHint": "Try a different keyword or clear the filters.",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "goToPage": "Go to page {{page}}",
+    "selectAll": "Select all rows",
+    "selectRow": "Select row"
+  },
+  "time": {
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "yesterday": "Yesterday"
+  },
+  "enums": {
+    "resourceStatus": {
+      "published": "Published",
+      "draft": "Draft",
+      "inReview": "In review",
+      "archived": "Archived"
+    },
+    "visibility": {
+      "public": "Public",
+      "team": "Team",
+      "private": "Private"
+    },
+    "visibilityHint": {
+      "public": "Everyone in the workspace",
+      "team": "Frontend Guild members only",
+      "private": "Only you can see it"
+    },
+    "resourceType": {
+      "snippet": "Snippet",
+      "component": "Base Component",
+      "helper": "Common Helper",
+      "hook": "Custom Hook",
+      "apiExample": "API Example",
+      "type": "TypeScript Type",
+      "configuration": "Configuration",
+      "tip": "Tip"
+    },
+    "userRole": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    }
+  },
+  "comingSoon": {
+    "title": "{{name}} is on the way",
+    "description": "This section is being prepared. Snippets, helpers and tips are ready to use today.",
+    "goToSnippets": "Browse snippets"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for doesn’t exist or was moved.",
+    "backHome": "Back to dashboard"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred."
+  }
+}

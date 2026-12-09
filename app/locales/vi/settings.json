@@ -1,0 +1,86 @@
+{
+  "title": "Cài đặt",
+  "description": "Quản lý không gian làm việc, giao diện và tùy chọn cá nhân.",
+  "sectionsLabel": "Các mục cài đặt",
+  "nav": {
+    "general": "Chung",
+    "appearance": "Giao diện",
+    "language": "Ngôn ngữ",
+    "profile": "Hồ sơ",
+    "notifications": "Thông báo"
+  },
+  "saved": "Đã lưu cài đặt {{section}}",
+  "saveFailed": "Không lưu được. Vui lòng thử lại.",
+  "discarded": "Đã hủy các thay đổi",
+  "general": {
+    "title": "Chung",
+    "description": "Thông tin không gian làm việc hiển thị với mọi thành viên.",
+    "workspaceName": "Tên không gian làm việc",
+    "workspaceUrl": "URL không gian làm việc",
+    "defaultLanguage": "Ngôn ngữ code mặc định",
+    "defaultLanguageHint": "Được chọn sẵn khi tạo snippet.",
+    "defaultVisibility": "Phạm vi hiển thị mặc định",
+    "defaultVisibilityHint": "Tài nguyên mới sẽ hiển thị với nhóm người này."
+  },
+  "appearance": {
+    "title": "Giao diện",
+    "description": "Chọn cách PI-CMS hiển thị trên thiết bị này.",
+    "theme": "Chủ đề",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống",
+    "density": "Mật độ giao diện",
+    "comfortable": "Thoải mái",
+    "compact": "Gọn",
+    "codeFontSize": "Cỡ chữ code",
+    "codeFontSizeValue": "{{size}} px — JetBrains Mono",
+    "lineNumbers": "Hiện số dòng trong khối code",
+    "lineNumbersHint": "Áp dụng cho phần xem trước snippet và trình soạn thảo.",
+    "previewHint": "Thay đổi được xem trước ngay; Hủy sẽ khôi phục giao diện đã lưu."
+  },
+  "language": {
+    "title": "Ngôn ngữ",
+    "description": "Ngôn ngữ giao diện và định dạng khu vực.",
+    "interfaceLanguage": "Ngôn ngữ giao diện",
+    "vi": "Tiếng Việt",
+    "en": "Tiếng Anh",
+    "dateFormat": "Định dạng ngày",
+    "timeZone": "Múi giờ"
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "description": "Cách đồng đội nhìn thấy bạn trên PI-CMS.",
+    "uploadPhoto": "Tải ảnh lên",
+    "removePhoto": "Gỡ",
+    "photoHint": "PNG hoặc JPG, tối thiểu 256 × 256 px.",
+    "photoInvalid": "Chọn ảnh PNG hoặc JPG dưới 2 MB.",
+    "fullName": "Họ và tên",
+    "email": "Email",
+    "emailHint": "Do nhà cung cấp SSO của bạn quản lý.",
+    "role": "Vai trò",
+    "roleHint": {
+      "admin": "Có thể quản lý người dùng và cài đặt",
+      "editor": "Có thể tạo và chỉnh sửa tài nguyên",
+      "viewer": "Có thể xem và sao chép tài nguyên"
+    },
+    "jobTitle": "Chức danh",
+    "bio": "Giới thiệu",
+    "bioPlaceholder": "Một vài câu về công việc của bạn.",
+    "nameRequired": "Vui lòng nhập họ và tên.",
+    "tooLong": "Tối đa {{max}} ký tự."
+  },
+  "notifications": {
+    "title": "Tùy chọn thông báo",
+    "description": "Chọn những gì bạn muốn được báo và qua kênh nào.",
+    "comments": "Bình luận về tài nguyên của tôi",
+    "commentsHint": "Khi ai đó bình luận về snippet, component hoặc mẹo của bạn.",
+    "snippetUpdates": "Cập nhật snippet tôi dùng",
+    "snippetUpdatesHint": "Khi snippet bạn đã sao chép trong 30 ngày qua thay đổi.",
+    "reviewRequests": "Yêu cầu review",
+    "reviewRequestsHint": "Khi đồng đội nhờ bạn review một bản nháp.",
+    "weeklyDigest": "Email tổng hợp hằng tuần",
+    "weeklyDigestHint": "Bản tóm tắt vào thứ Hai về những gì mới được thêm.",
+    "productUpdates": "Cập nhật sản phẩm",
+    "productUpdatesHint": "Tin tức về các tính năng của PI-CMS."
+  }
+}

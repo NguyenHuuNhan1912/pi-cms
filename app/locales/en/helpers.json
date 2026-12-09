@@ -1,0 +1,63 @@
+{
+  "title": "Common Helpers",
+  "description": "Pure utility functions with typed signatures, ready to paste into any project.",
+  "importFromFile": "Import from file",
+  "addHelper": "Add helper",
+  "filtersLabel": "Helper filters",
+  "categories": "Categories",
+  "allHelpers": "All helpers",
+  "language": "Language",
+  "search": "Search helpers or signatures…",
+  "searchLabel": "Search helpers",
+  "count_one": "{{count}} helper",
+  "count_other": "{{count}} helpers",
+  "sortLabel": "Sort helpers",
+  "sortPrefix": "Sort:",
+  "sort": {
+    "copies": "Most copied",
+    "updatedAt": "Recently updated",
+    "name": "Name A–Z"
+  },
+  "copies_one": "{{value}} copy",
+  "copies_other": "{{value}} copies",
+  "copyHelper": "Copy helper",
+  "expand": "Expand {{name}}",
+  "collapse": "Collapse {{name}}",
+  "sig": "Sig",
+  "empty": {
+    "title": "No helpers match",
+    "description": "Try another keyword, category or language.",
+    "reset": "Reset filters"
+  },
+  "form": {
+    "title": "Add helper",
+    "description": "Pure functions only: no framework imports, typed inputs and outputs.",
+    "name": "Function name",
+    "language": "Language",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "summary": "Description",
+    "summaryPlaceholder": "One line about what it returns",
+    "signature": "Signature",
+    "fileName": "File name",
+    "code": "Source code",
+    "codePlaceholder": "Paste the helper and a usage example…",
+    "tags": "Tags",
+    "tagsPlaceholder": "i18n, number",
+    "submit": "Add helper",
+    "errors": {
+      "nameRequired": "Enter the function name.",
+      "nameFormat": "Use a valid identifier, e.g. formatCurrency.",
+      "categoryRequired": "Choose a category.",
+      "descriptionRequired": "Add a one-line description.",
+      "descriptionMax": "Keep the description under 160 characters.",
+      "signatureRequired": "Enter the signature, e.g. (value: number) => string.",
+      "fileNameRequired": "Enter the file name.",
+      "codeRequired": "Paste the helper source."
+    }
+  },
+  "messages": {
+    "created": "{{name}} added",
+    "fileTooLarge": "That file is too large to import (max 256 KB)."
+  }
+}

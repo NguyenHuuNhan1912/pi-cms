@@ -1,0 +1,103 @@
+{
+  "title": "Base Components",
+  "description": "Shared UI building blocks with live previews and copy-ready source.",
+  "addComponent": "Add component",
+  "search": "Search components…",
+  "searchLabel": "Search components",
+  "filters": "Filters",
+  "sortBy": "Sort by",
+  "sort": {
+    "featured": "Featured",
+    "copies": "Most copied",
+    "updatedAt": "Recently updated",
+    "name": "Name A–Z"
+  },
+  "frameworkTabs": "Filter by framework",
+  "all": "All",
+  "copyComponent": "Copy component",
+  "selectItem": "Show details for {{name}}",
+  "editItem": "Edit {{name}}",
+  "deleteItem": "Delete {{name}}",
+  "deleteComponent": "Delete {{name}} component",
+  "empty": {
+    "title": "No components found",
+    "description": "Try another keyword or framework.",
+    "reset": "Clear filters"
+  },
+  "detail": {
+    "meta": "{{path}} · Updated {{time}} by {{name}}",
+    "close": "Close panel",
+    "tabsLabel": "Component views",
+    "tabs": {
+      "preview": "Preview",
+      "code": "Code",
+      "props": "Props"
+    },
+    "stability": {
+      "stable": "Stable",
+      "beta": "Beta",
+      "deprecated": "Deprecated"
+    },
+    "propsTable": {
+      "name": "Prop",
+      "type": "Type",
+      "default": "Default",
+      "required": "Required"
+    },
+    "noProps": "No props documented yet."
+  },
+  "preview": {
+    "save": "Save",
+    "email": "Email",
+    "deleteTitle": "Delete snippet?",
+    "deleteDescription": "This can’t be undone.",
+    "username": "Username",
+    "usernameAvailable": "Username is available",
+    "usernameShort": "Use at least 3 characters",
+    "failed": "Failed",
+    "autoSave": "Auto-save",
+    "compactMode": "Compact mode",
+    "upload": "Uploading",
+    "hoverMe": "Hover me",
+    "tooltip": "Copies the component source",
+    "primary": "Primary",
+    "outline": "Outline",
+    "ghost": "Ghost",
+    "small": "Small",
+    "loading": "Loading",
+    "add": "Add"
+  },
+  "form": {
+    "createTitle": "Add component",
+    "editTitle": "Edit component",
+    "description": "Share a building block with the team. Code is shown with syntax highlighting.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Button",
+    "framework": "Framework",
+    "filePath": "File path",
+    "summary": "Description",
+    "summaryPlaceholder": "One line about what it does",
+    "code": "Source code",
+    "codePlaceholder": "Paste the component source…",
+    "submitCreate": "Add component",
+    "errors": {
+      "nameRequired": "Enter a component name.",
+      "nameMax": "Keep the name under 60 characters.",
+      "filePathRequired": "Enter the file path.",
+      "filePathFormat": "Use a relative path with an extension, e.g. components/ui/button.tsx.",
+      "descriptionRequired": "Add a one-line description.",
+      "descriptionMax": "Keep the description under 160 characters.",
+      "codeRequired": "Paste the component source."
+    }
+  },
+  "deleteDialog": {
+    "title": "Delete {{name}}?",
+    "description": "The component and its source are removed for everyone. This can’t be undone.",
+    "confirm": "Delete component"
+  },
+  "messages": {
+    "created": "{{name}} added",
+    "updated": "{{name}} updated",
+    "deleted": "{{name}} deleted"
+  }
+}

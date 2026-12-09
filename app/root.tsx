@@ -1,18 +1,28 @@
 import {
+  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
-  isRouteErrorResponse,
 } from "react-router"
 
 import type { Route } from "./+types/root"
 import "./app.css"
+import { AppProviders } from "~/providers"
+import { APP_NAME } from "~/shared/constants/common.constant"
+
+export const meta: Route.MetaFunction = () => [
+  { title: `${APP_NAME} — Developer Knowledge Management` },
+  {
+    name: "description",
+    content: "Reusable, reviewed snippets, components, helpers and tips.",
+  },
+]
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +39,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    <AppProviders>
+      <Outlet />
+    </AppProviders>
+  )
+}
+
+/** Shown while the SPA boots. */
+export function HydrateFallback() {
+  return (
+    <div className="flex min-h-svh items-center justify-center bg-background">
+      <span
+        aria-label="Loading"
+        className="size-8 animate-spin rounded-full border-2 border-border border-t-brand"
+      />
+    </div>
+  )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -49,11 +75,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
-      <p>{details}</p>
+    <main className="mx-auto flex min-h-svh max-w-3xl flex-col justify-center gap-3 p-8">
+      <h1 className="text-h1">{message}</h1>
+      <p className="text-body text-muted-foreground">{details}</p>
       {stack && (
-        <pre className="w-full overflow-x-auto p-4">
+        <pre className="w-full overflow-x-auto rounded-lg bg-code p-4 text-mono text-code-foreground">
           <code>{stack}</code>
         </pre>
       )}
