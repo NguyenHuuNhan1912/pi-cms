@@ -1,9 +1,10 @@
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { TipService } from "~/services/tip.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -92,20 +93,20 @@ export function useTipMutations() {
     ])
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TTipPayload) => TipService.CreateTip(payload),
       onSuccess: invalidate,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({ id, payload }: { id: string; payload: TTipPayload }) =>
         TipService.UpdateTip(id, payload),
       onSuccess: invalidate,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => TipService.DeleteTip(id),
       onSuccess: invalidate,
     }),
-    vote: useMutation({
+    vote: useMutationApi({
       mutationFn: ({ id, vote }: { id: string; vote: TTipVote }) =>
         TipService.VoteTip(id, vote),
       onSuccess: (response) => {

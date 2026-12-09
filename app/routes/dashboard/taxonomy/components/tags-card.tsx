@@ -2,7 +2,7 @@ import { cn } from "~/lib/utils"
 import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { Button } from "~/components/ui/button"
 import {

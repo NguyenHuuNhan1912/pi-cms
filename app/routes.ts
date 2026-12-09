@@ -8,6 +8,8 @@ const REDIRECT_TO_DASHBOARD = "routes/main/index.tsx"
 export default [
   // Auth (guest only)
   route(ROUTES.AUTH.LOGIN, "routes/auth/login/index.tsx"),
+  // OAuth redirect target: Google → Supabase → /auth/callback?code=…
+  route(ROUTES.AUTH.CALLBACK, "routes/auth/callback/index.tsx"),
 
   // "/" redirects to the dashboard
   index(REDIRECT_TO_DASHBOARD),

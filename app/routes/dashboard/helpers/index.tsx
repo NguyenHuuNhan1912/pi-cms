@@ -1,7 +1,7 @@
 import { PlusIcon, SearchIcon, UploadIcon, WrenchIcon } from "lucide-react"
 import { useRef, useState, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { DataPagination } from "~/components/common/data-pagination"
 import { EmptyState } from "~/components/common/empty-state"

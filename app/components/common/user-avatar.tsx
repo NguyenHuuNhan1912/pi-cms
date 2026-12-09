@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { cn } from "~/lib/utils"
 
 import { commonHelper } from "~/helpers/common.helper"
@@ -12,20 +13,44 @@ const SIZES = {
 } as const
 
 interface IUserAvatarProps {
-  user: Pick<IUser, "name" | "initials" | "avatarColor">
+  user: Pick<IUser, "name" | "initials" | "avatarColor"> & {
+    /** Photo (e.g. Google avatar); initials show while it fails or is missing. */
+    avatarUrl?: string
+  }
   size?: keyof typeof SIZES
   /** Adds a ring in the surface color, for stacked avatars. */
   ringed?: boolean
   className?: string
 }
 
-/** Initials on the user's color; dark text on light fills for AA contrast. */
+/** Photo, or initials on the user's color (dark text on light fills for AA). */
 export function UserAvatar({
   user,
   size = "md",
   ringed,
   className,
 }: IUserAvatarProps) {
+  const [failedUrl, setFailedUrl] = useState<string>()
+  const photo = user.avatarUrl && user.avatarUrl !== failedUrl
+
+  if (photo) {
+    return (
+      <img
+        src={user.avatarUrl}
+        alt={user.name}
+        // Google photos refuse hotlinks that send a Referer
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(user.avatarUrl)}
+        className={cn(
+          "shrink-0 rounded-full object-cover",
+          SIZES[size],
+          ringed && "ring-2 ring-card",
+          className
+        )}
+      />
+    )
+  }
+
   return (
     <span
       role="img"

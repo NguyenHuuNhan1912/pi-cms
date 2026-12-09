@@ -1,5 +1,8 @@
 /** `QUERY_KEY.<DOMAIN>.<ACTION>` */
 export const QUERY_KEY = {
+  AUTH: {
+    PROFILE: "auth-profile",
+  },
   SNIPPET: {
     LIST: "snippet-list",
     DETAIL: "snippet-detail",

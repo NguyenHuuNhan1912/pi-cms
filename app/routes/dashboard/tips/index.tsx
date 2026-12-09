@@ -2,7 +2,7 @@ import { FileTextIcon, PenLineIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { DataPagination } from "~/components/common/data-pagination"
 import { EmptyState } from "~/components/common/empty-state"

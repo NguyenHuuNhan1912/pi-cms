@@ -1,9 +1,10 @@
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { HelperService } from "~/services/helper.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -59,12 +60,12 @@ export function useHelperMutations() {
     client.invalidateQueries({ queryKey: [QUERY_KEY.HELPER.LIST] })
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: THelperPayload) =>
         HelperService.CreateHelper(payload),
       onSuccess: invalidate,
     }),
-    trackCopy: useMutation({
+    trackCopy: useMutationApi({
       mutationFn: (id: string) => HelperService.TrackCopy(id),
       onSuccess: invalidate,
     }),

@@ -8,7 +8,7 @@ import {
 } from "lucide-react"
 import { useState, type DragEvent, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { EmptyState } from "~/components/common/empty-state"
 import { Button } from "~/components/ui/button"

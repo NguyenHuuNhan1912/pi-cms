@@ -1,6 +1,6 @@
 import { Fragment, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { Switch } from "~/components/ui/switch"
 import { useSettingsMutations } from "~/hooks/apis/use-settings-api"

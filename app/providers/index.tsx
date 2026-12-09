@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { I18nextProvider } from "react-i18next"
 
+import { GlobalLoader } from "~/components/loading"
 import { Toaster } from "~/components/ui/sonner"
 import { TooltipProvider } from "~/components/ui/tooltip"
 import i18n from "~/lib/i18n"
@@ -14,7 +15,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <QueryProvider>
           <TooltipProvider delay={300}>
             {children}
-            <Toaster position="bottom-right" />
+            <Toaster />
+            <GlobalLoader />
           </TooltipProvider>
         </QueryProvider>
       </ThemeProvider>

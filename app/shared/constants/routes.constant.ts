@@ -10,6 +10,7 @@ export const ROUTES = {
   HOME: "/",
   AUTH: {
     LOGIN: "auth/login",
+    CALLBACK: "auth/callback",
   },
   DASHBOARD: "dashboard",
   SNIPPETS: {
@@ -38,6 +39,7 @@ const DASHBOARD = `/${ROUTES.DASHBOARD}`
 /** Absolute URLs for links and navigation. */
 export const PATHS = {
   LOGIN: `/${ROUTES.AUTH.LOGIN}`,
+  AUTH_CALLBACK: `/${ROUTES.AUTH.CALLBACK}`,
   DASHBOARD,
   SNIPPETS: `${DASHBOARD}/snippets`,
   SNIPPET_FAVORITES: `${DASHBOARD}/snippets/favorites`,

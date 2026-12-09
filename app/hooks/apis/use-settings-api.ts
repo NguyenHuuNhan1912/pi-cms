@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { SettingsService } from "~/services/settings.service"
 import type {
@@ -25,22 +27,22 @@ export function useSettingsMutations() {
     client.invalidateQueries({ queryKey: [SETTINGS_QUERY_KEY] })
 
   return {
-    updateGeneral: useMutation({
+    updateGeneral: useMutationApi({
       mutationFn: (payload: IGeneralSettings) =>
         SettingsService.UpdateGeneral(payload),
       onSuccess,
     }),
-    updateRegional: useMutation({
+    updateRegional: useMutationApi({
       mutationFn: (payload: IRegionalSettings) =>
         SettingsService.UpdateRegional(payload),
       onSuccess,
     }),
-    updateProfile: useMutation({
+    updateProfile: useMutationApi({
       mutationFn: (payload: TProfilePayload) =>
         SettingsService.UpdateProfile(payload),
       onSuccess,
     }),
-    updateNotifications: useMutation({
+    updateNotifications: useMutationApi({
       mutationFn: (payload: TNotificationSettings) =>
         SettingsService.UpdateNotifications(payload),
       onSuccess,

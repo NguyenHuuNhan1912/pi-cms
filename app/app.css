@@ -12,6 +12,17 @@
  * between light and dark without overrides.
  */
 @theme inline {
+  /* Toast timer bar: duration comes from the toast (inline style) */
+  --animate-toast-timer: toast-timer linear forwards;
+  @keyframes toast-timer {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
   /* Typefaces */
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-heading: var(--font-sans);

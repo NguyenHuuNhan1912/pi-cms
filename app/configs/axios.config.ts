@@ -5,15 +5,26 @@ import type {
   InternalAxiosRequestConfig,
 } from "axios"
 import axios from "axios"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 import { caseHelper } from "~/helpers/case.helper"
 import cookieHelper from "~/helpers/cookie.helper"
 import errorHelper from "~/helpers/error.helper"
+import { supabaseHelper } from "~/helpers/supabase.helper"
 import i18n from "~/lib/i18n"
 import { API_AUTH, AUTH_GRANT_TYPE } from "~/shared/constants/api.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 import { ELanguage } from "~/shared/enums/common.enum"
 import type { ISession } from "~/shared/models/auth.modal"
+
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /**
+     * PostgREST list: send `Prefer: count=exact` and resolve to
+     * `{ rows, total }` (total read from `Content-Range`) instead of the rows.
+     */
+    withCount?: boolean
+  }
+}
 
 const TIMEOUT = 2 * 60 * 1000
 
@@ -41,6 +52,13 @@ axiosClient.interceptors.request.use(
     request.headers.set("Accept-Language", i18n.language ?? ELanguage.Vi)
     if (authorization) {
       request.headers.set("Authorization", `Bearer ${authorization}`)
+    }
+    if (request.withCount) {
+      const prefer = request.headers.get("Prefer")
+      request.headers.set(
+        "Prefer",
+        prefer ? `${prefer},count=exact` : "count=exact"
+      )
     }
 
     // Plain objects only: FormData, Blob, strings… are sent as they are
@@ -72,7 +90,18 @@ const refreshSession = () => {
 
 // ---------- Response: snake_case → camelCase ----------
 axiosClient.interceptors.response.use(
-  (response: AxiosResponse) => caseHelper.keysToCamel(response.data),
+  (response: AxiosResponse) => {
+    const data = caseHelper.keysToCamel(response.data)
+    if (!response.config.withCount) return data
+    const rows = Array.isArray(data) ? data : []
+    return {
+      rows,
+      total: supabaseHelper.parseContentRange(
+        response.headers["content-range"],
+        rows.length
+      ),
+    }
+  },
   async (error) => {
     const originalRequest = error?.config
 

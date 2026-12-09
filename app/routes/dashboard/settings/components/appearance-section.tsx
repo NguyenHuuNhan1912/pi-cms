@@ -9,7 +9,7 @@ import {
 import { useTheme } from "next-themes"
 import { useRef, type FormEvent, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { Label } from "~/components/ui/label"
 import {

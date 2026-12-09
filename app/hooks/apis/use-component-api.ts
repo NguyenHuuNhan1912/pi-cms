@@ -1,9 +1,10 @@
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { ComponentService } from "~/services/component.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -56,12 +57,12 @@ export function useComponentMutations() {
     ])
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TComponentPayload) =>
         ComponentService.CreateComponent(payload),
       onSuccess,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({
         id,
         payload,
@@ -71,11 +72,11 @@ export function useComponentMutations() {
       }) => ComponentService.UpdateComponent(id, payload),
       onSuccess,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => ComponentService.DeleteComponent(id),
       onSuccess,
     }),
-    trackCopy: useMutation({
+    trackCopy: useMutationApi({
       mutationFn: (id: string) => ComponentService.TrackCopy(id),
     }),
   }

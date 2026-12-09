@@ -54,7 +54,8 @@
     "profile": "Profile",
     "keyboardShortcuts": "Keyboard shortcuts",
     "myFavorites": "My favorites",
-    "logout": "Log out"
+    "logout": "Log out",
+    "profileUnavailable": "Couldn't load your profile"
   },
   "notifications": {
     "commented": "<b>{{name}}</b> commented on <b>{{target}}</b>",
@@ -97,7 +98,8 @@
     "more": "More actions",
     "remove": "Remove",
     "upload": "Upload",
-    "preview": "Preview"
+    "preview": "Preview",
+    "dismiss": "Dismiss"
   },
   "toast": {
     "copied": "Copied to clipboard",
@@ -193,5 +195,9 @@
     "adminTitle": "Workspace admin",
     "message": "Message",
     "messageLabel": "Email {{name}}"
+  },
+  "loading": {
+    "processing": "Processing…",
+    "page": "Loading page…"
   }
 }

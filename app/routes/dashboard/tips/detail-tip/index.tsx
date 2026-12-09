@@ -11,7 +11,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useParams } from "react-router"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { EmptyState } from "~/components/common/empty-state"
 import {
