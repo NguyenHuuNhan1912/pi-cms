@@ -1,5 +1,5 @@
 import { FileTextIcon, PenLineIcon, SearchIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -80,7 +80,14 @@ export default function TipsPage() {
   const { categories } = useTipCategories()
   const { remove } = useTipMutations()
 
-  useEffect(() => setPage(1), [status, debouncedKeyword, categoryId])
+  // Back to the first page whenever the result set changes shape
+  // (adjusted during render instead of in an effect: no extra paint)
+  const filterKey = [status, debouncedKeyword, categoryId].join("|")
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey)
+    setPage(1)
+  }
 
   const from = list.totalElement ? (list.page - 1) * list.pageSize + 1 : 0
   const to = Math.min(list.page * list.pageSize, list.totalElement)

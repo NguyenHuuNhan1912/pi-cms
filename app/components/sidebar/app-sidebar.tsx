@@ -14,7 +14,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip"
-import { NAV_GROUPS, type INavItem } from "~/helpers/layout.helper"
+import {
+  isNavItemActive,
+  NAV_GROUPS,
+  type INavItem,
+} from "~/helpers/layout.helper"
 import { MOCK_WORKSPACE } from "~/shared/constants/mock-common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 
@@ -42,7 +46,7 @@ function NavEntry({ item, collapsed, onNavigate }: INavEntryProps) {
   const [open, setOpen] = useState(true)
   const label = t(`nav.${item.key}`)
   const Icon = item.icon
-  const isActive = pathname === item.to || pathname.startsWith(`${item.to}/`)
+  const isActive = isNavItemActive(item, pathname)
   // With a submenu the row wrapper paints the background, the link only the text
   const inRow = Boolean(item.children) && !collapsed
   const stateClass = inRow
@@ -56,6 +60,7 @@ function NavEntry({ item, collapsed, onNavigate }: INavEntryProps) {
   const link = (
     <NavLink
       to={item.to}
+      end={item.end}
       onClick={onNavigate}
       aria-label={collapsed ? label : undefined}
       className={cn(

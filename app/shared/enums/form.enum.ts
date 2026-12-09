@@ -3,3 +3,9 @@ export enum EFormMode {
   Create = "CREATE",
   Edit = "EDIT",
 }
+
+export enum ELoginFormKey {
+  Email = "email",
+  Password = "password",
+  Remember = "remember",
+}

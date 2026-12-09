@@ -168,6 +168,28 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
   )
   const allowLeave = useRef(false)
 
+  // Derived fields: slug and file name follow the name until edited.
+  // Declared before the effects that read / reset them.
+  const slugTouched = useRef(
+    isEdit ||
+      Boolean(
+        initialDraft &&
+        initialDraft.values.slug !==
+          commonHelper.slugify(initialDraft.values.name)
+      )
+  )
+  const fileNameTouched = useRef(
+    isEdit ||
+      Boolean(
+        initialDraft &&
+        initialDraft.values.fileName !==
+          defaultFileName(
+            initialDraft.values.name,
+            initialDraft.values.language
+          )
+      )
+  )
+
   // Re-render relative times ("2 min ago") every 30 s
   const [, setTick] = useState(0)
   useEffect(() => {
@@ -193,29 +215,9 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
         },
       },
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ── Derived fields: slug and file name follow the name until edited ──
-  const slugTouched = useRef(
-    isEdit ||
-      Boolean(
-        initialDraft &&
-        initialDraft.values.slug !==
-          commonHelper.slugify(initialDraft.values.name)
-      )
-  )
-  const fileNameTouched = useRef(
-    isEdit ||
-      Boolean(
-        initialDraft &&
-        initialDraft.values.fileName !==
-          defaultFileName(
-            initialDraft.values.name,
-            initialDraft.values.language
-          )
-      )
-  )
+  // ── Derived fields: slug and file name follow the name ──
   useEffect(() => {
     if (!slugTouched.current) {
       setValue("slug", commonHelper.slugify(values.name), {
@@ -272,7 +274,6 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
   useEffect(() => {
     if (isEdit || !form.formState.isDirty || allowLeave.current) return
     setDraftSavedAt(snippetDraft.write(debouncedValues))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValues])
 
   // ── Leave guard ──
@@ -370,7 +371,7 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
   return (
     <form
       noValidate
-      onSubmit={submit("save")}
+      onSubmit={(event) => submit("save")(event)}
       className="flex flex-col gap-6"
       aria-label={isEdit ? t("form.editTitle") : t("form.createTitle")}
     >
@@ -468,12 +469,11 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                       aria-describedby="snippet-slug-hint"
                       className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-[13px] text-foreground outline-none placeholder:text-placeholder"
                       placeholder="use-throttle"
-                      {...register("slug", {
-                        onChange: (event) => {
-                          // Empty slug → follow the name again
-                          slugTouched.current = event.target.value !== ""
-                        },
-                      })}
+                      {...register("slug")}
+                      // Empty slug → follow the name again
+                      onChangeCapture={(event) => {
+                        slugTouched.current = event.currentTarget.value !== ""
+                      }}
                     />
                     <span className="flex pe-3" aria-hidden="true">
                       {slugError ? (
@@ -832,7 +832,7 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
             type="button"
             variant="outline"
             disabled={isSubmitting}
-            onClick={submit("continue")}
+            onClick={(event) => submit("continue")(event)}
             className="max-sm:flex-1"
           >
             {t("form.saveContinue")}

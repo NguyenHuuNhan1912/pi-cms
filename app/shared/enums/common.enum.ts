@@ -65,3 +65,15 @@ export enum ESortDirection {
   Asc = "asc",
   Desc = "desc",
 }
+
+export enum EErrorCode {
+  Unauthorized = 401,
+  Test = "MSG_001",
+  ResetPassword = "AUTH_545",
+  RegisterMemberError = "USER_566",
+  // Supabase Auth `error_code`s: the login form explains these inline
+  InvalidCredentials = "invalid_credentials",
+  EmailNotConfirmed = "email_not_confirmed",
+  UserBanned = "user_banned",
+  RateLimit = "over_request_rate_limit",
+}

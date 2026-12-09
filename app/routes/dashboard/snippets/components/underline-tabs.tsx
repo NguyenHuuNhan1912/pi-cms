@@ -40,9 +40,9 @@ export function UnderlineTabs<T extends string>({
     if (event.key === "Home") next = 0
     if (event.key === "End") next = items.length - 1
     onValueChange(items[next].value)
-    listRef.current
-      ?.querySelectorAll<HTMLButtonElement>("[role=tab]")
-      [next]?.focus()
+    const tabs =
+      listRef.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")
+    tabs?.[next]?.focus()
   }
 
   return (

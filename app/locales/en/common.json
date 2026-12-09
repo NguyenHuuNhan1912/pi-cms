@@ -170,5 +170,9 @@
   "error": {
     "title": "Something went wrong",
     "description": "An unexpected error occurred."
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
   }
 }

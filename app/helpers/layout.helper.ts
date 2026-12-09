@@ -30,6 +30,8 @@ export interface INavItem {
   key: string
   to: string
   icon: LucideIcon
+  /** Match the path exactly: needed for /dashboard, the parent of every page. */
+  end?: boolean
   /** Count badge, shown when expanded. */
   count?: number
   children?: INavChild[]
@@ -46,7 +48,12 @@ export const NAV_GROUPS: INavGroup[] = [
   {
     key: "overview",
     items: [
-      { key: "dashboard", to: PATHS.DASHBOARD, icon: LayoutDashboardIcon },
+      {
+        key: "dashboard",
+        to: PATHS.DASHBOARD,
+        icon: LayoutDashboardIcon,
+        end: true,
+      },
     ],
   },
   {
@@ -93,11 +100,20 @@ export const NAV_GROUPS: INavGroup[] = [
   },
 ]
 
+/** Whether `pathname` belongs to a nav item (exactly, when `end`). */
+export function isNavItemActive(
+  item: Pick<INavItem, "to" | "end">,
+  pathname: string
+) {
+  if (pathname === item.to) return true
+  return !item.end && pathname.startsWith(`${item.to}/`)
+}
+
 /** Breadcrumb section + page for a pathname: `PI-CMS › {section} › {page}`. */
 export function getBreadcrumb(pathname: string) {
   for (const group of NAV_GROUPS) {
     for (const item of group.items) {
-      if (pathname === item.to || pathname.startsWith(`${item.to}/`)) {
+      if (isNavItemActive(item, pathname)) {
         return {
           sectionKey: `nav.groups.${group.key}`,
           pageKey: `nav.${item.key}`,

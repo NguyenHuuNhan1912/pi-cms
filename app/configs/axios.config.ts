@@ -1,17 +1,140 @@
+import type {
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios"
 import axios from "axios"
+import { toast } from "sonner"
+import { caseHelper } from "~/helpers/case.helper"
+import cookieHelper from "~/helpers/cookie.helper"
+import errorHelper from "~/helpers/error.helper"
+import i18n from "~/lib/i18n"
+import { API_AUTH, AUTH_GRANT_TYPE } from "~/shared/constants/api.constant"
+import { PATHS } from "~/shared/constants/routes.constant"
+import { ELanguage } from "~/shared/enums/common.enum"
+import type { ISession } from "~/shared/models/auth.modal"
 
-/**
- * API client. The response interceptor unwraps `response.data`, so services
- * return `IApiResponse<T>` directly.
- * TODO(assumption): services use mock data until `VITE_BASE_URL_API` is set.
- */
-export const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL_API,
-  timeout: 20_000,
-  headers: { "Content-Type": "application/json" },
-})
+const TIMEOUT = 2 * 60 * 1000
 
-axiosClient.interceptors.response.use(
-  (response) => response.data,
-  (error) => Promise.reject(error)
+const configs: AxiosRequestConfig = {
+  baseURL: import.meta.env.VITE_SUPABASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache",
+    apiKey: import.meta.env.VITE_SUPABASE_API_KEY,
+  },
+  timeout: TIMEOUT,
+}
+
+const axiosClient: AxiosInstance = axios.create(configs)
+export const publicAxiosClient: AxiosInstance = axios.create(configs)
+
+/** Sign-in and refresh share this URL: never retry or toast on it. */
+const isTokenRequest = (url?: string) =>
+  Boolean(url?.includes(API_AUTH.TOKEN_URL))
+
+// ---------- Request: camelCase → snake_case ----------
+axiosClient.interceptors.request.use(
+  async (request: InternalAxiosRequestConfig) => {
+    const authorization = cookieHelper.getAccessToken()
+    request.headers.set("Accept-Language", i18n.language ?? ELanguage.Vi)
+    if (authorization) {
+      request.headers.set("Authorization", `Bearer ${authorization}`)
+    }
+
+    // Plain objects only: FormData, Blob, strings… are sent as they are
+    if (caseHelper.isPlainObject(request.data) || Array.isArray(request.data)) {
+      request.data = caseHelper.keysToSnake(request.data)
+    }
+    if (caseHelper.isPlainObject(request.params)) {
+      request.params = caseHelper.keysToSnake(request.params)
+    }
+    return request
+  }
 )
+
+// ---------- Refresh: one request at a time ----------
+let refreshPromise: Promise<ISession> | null = null
+
+const refreshSession = () => {
+  refreshPromise ??= (
+    axiosClient.post(
+      API_AUTH.TOKEN_URL,
+      { refreshToken: cookieHelper.getRefreshToken() },
+      { params: { grantType: AUTH_GRANT_TYPE.REFRESH_TOKEN } }
+    ) as Promise<ISession>
+  ).finally(() => {
+    refreshPromise = null
+  })
+  return refreshPromise
+}
+
+// ---------- Response: snake_case → camelCase ----------
+axiosClient.interceptors.response.use(
+  (response: AxiosResponse) => caseHelper.keysToCamel(response.data),
+  async (error) => {
+    const originalRequest = error?.config
+
+    // Request with responseType 'blob' (download file) -> error body is also a Blob, parse it back to JSON
+    const responseData = error?.response?.data
+    if (
+      responseData instanceof Blob &&
+      responseData.type.includes("application/json")
+    ) {
+      try {
+        error.response.data = JSON.parse(await responseData.text())
+      } catch {
+        // Keep original blob if body is not valid JSON
+      }
+    }
+
+    // Error bodies are camelCased too: Supabase sends `error_code`, `msg`
+    const data = caseHelper.keysToCamel(error?.response?.data)
+
+    // Error code: Supabase Auth → `errorCode`, PostgREST / own API → `code`
+    const errorCode = data?.errorCode ?? data?.code
+    // Message
+    const errorMessage =
+      errorHelper.getErrorMessage(
+        errorCode,
+        data?.message ?? data?.msg,
+        data?.data
+      ) || errorHelper.getDefaultErrorMessage(error?.status)
+
+    // Unauthorized → refresh the session once, then replay the request
+    if (
+      error?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isTokenRequest(originalRequest.url) &&
+      cookieHelper.getRefreshToken()
+    ) {
+      try {
+        originalRequest._retry = true
+        const session = await refreshSession()
+        cookieHelper.setSession(session)
+        originalRequest.headers.Authorization = `Bearer ${session.accessToken}`
+        return axiosClient(originalRequest)
+      } catch {
+        cookieHelper.clearSession()
+        toast.error(errorMessage)
+        window.location.href = PATHS.LOGIN
+        return Promise.reject(data)
+      }
+    }
+
+    // Expected errors (or sign-in): the screen shows them, no toast
+    if (
+      isTokenRequest(originalRequest?.url) ||
+      errorHelper.getErrorExpect().includes(errorCode)
+    ) {
+      return Promise.reject(data)
+    }
+
+    // Last case
+    toast.error(errorMessage)
+    return Promise.reject(data)
+  }
+)
+export default axiosClient

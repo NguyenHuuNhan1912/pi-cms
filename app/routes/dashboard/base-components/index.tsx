@@ -4,7 +4,7 @@ import {
   SearchIcon,
   SlidersHorizontalIcon,
 } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -93,8 +93,14 @@ export default function ComponentsPage() {
   const { data: counts } = useComponentCounts(debouncedKeyword || undefined)
   const { remove, trackCopy } = useComponentMutations()
 
-  // Reset to the first page whenever the result set changes shape
-  useEffect(() => setPage(1), [framework, debouncedKeyword, sortBy])
+  // Back to the first page whenever the result set changes shape
+  // (adjusted during render instead of in an effect: no extra paint)
+  const filterKey = [framework, debouncedKeyword, sortBy].join("|")
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey)
+    setPage(1)
+  }
 
   const activeId = selectedId ?? dataList[0]?.id ?? null
   const { data: selected } = useComponentDetail(panelOpen ? activeId : null)

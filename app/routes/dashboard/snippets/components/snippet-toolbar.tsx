@@ -45,12 +45,13 @@ export function SnippetToolbar({ filters }: ISnippetToolbarProps) {
   useEffect(() => {
     if (debounced.trim() !== keyword)
       setFilters({ keyword: debounced }, { replace: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced])
-  useEffect(() => {
-    // URL changed elsewhere (Clear, back button)
+  // URL changed elsewhere (Clear, back button): adjust during render
+  const [prevKeyword, setPrevKeyword] = useState(keyword)
+  if (prevKeyword !== keyword) {
+    setPrevKeyword(keyword)
     setSearch((current) => (current.trim() === keyword ? current : keyword))
-  }, [keyword])
+  }
 
   // "/" focuses the search box
   useEffect(() => {

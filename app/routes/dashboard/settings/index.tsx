@@ -55,12 +55,12 @@ export default function SettingsPage() {
   useEffect(() => {
     const id = hash.slice(1)
     if (!data || !isSectionId(id)) return
-    setActive(id)
-    requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      setActive(id)
       document
         .getElementById(id)
         ?.scrollIntoView({ behavior: "smooth", block: "start" })
-    )
+    })
   }, [hash, data])
 
   // Highlight the last card whose top passed the header; the last card at the bottom of the page.

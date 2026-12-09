@@ -1,5 +1,5 @@
 import { PlusIcon, SearchIcon, UploadIcon, WrenchIcon } from "lucide-react"
-import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { useRef, useState, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -102,7 +102,19 @@ export default function HelpersPage() {
   const { categories, getCategory } = useHelperCategories()
   const { trackCopy } = useHelperMutations()
 
-  useEffect(() => setPage(1), [debouncedKeyword, categoryId, languages, sortBy])
+  // Back to the first page whenever the result set changes shape
+  // (adjusted during render instead of in an effect: no extra paint)
+  const filterKey = JSON.stringify([
+    debouncedKeyword,
+    categoryId,
+    languages,
+    sortBy,
+  ])
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey)
+    setPage(1)
+  }
 
   const isExpanded = (id: string) =>
     expandedIds ? expandedIds.has(id) : id === dataList[0]?.id

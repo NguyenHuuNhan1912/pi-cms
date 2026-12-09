@@ -1,21 +1,21 @@
-import {
-  type RouteConfig,
-  index,
-  layout,
-  route,
-} from "@react-router/dev/routes"
+import { type RouteConfig, index, route } from "@react-router/dev/routes"
 
 import { BASE_ROUTES, ROUTES } from "./shared/constants/routes.constant"
 
 const COMING_SOON = "routes/dashboard/coming-soon/index.tsx"
+const REDIRECT_TO_DASHBOARD = "routes/main/index.tsx"
 
 export default [
-  // Main: "/" redirects to the dashboard
-  index("routes/main/index.tsx"),
+  // Auth (guest only)
+  route(ROUTES.AUTH.LOGIN, "routes/auth/login/index.tsx"),
 
-  layout("layouts/dashboard.layout.tsx", [
+  // "/" redirects to the dashboard
+  index(REDIRECT_TO_DASHBOARD),
+
+  // App shell (signed in only): every screen lives under /dashboard
+  route(ROUTES.DASHBOARD, "layouts/dashboard.layout.tsx", [
     // Overview
-    route(ROUTES.DASHBOARD, "routes/dashboard/index.tsx"),
+    index("routes/dashboard/index.tsx"),
 
     // Knowledge base
     route(ROUTES.SNIPPETS.BASE, "layouts/base-layout.tsx", { id: "snippets" }, [
@@ -67,4 +67,7 @@ export default [
     // 404 inside the app shell
     route("*", "routes/dashboard/not-found/index.tsx"),
   ]),
+
+  // Any other URL outside /dashboard → back to the dashboard
+  route("*", REDIRECT_TO_DASHBOARD, { id: "fallback" }),
 ] satisfies RouteConfig

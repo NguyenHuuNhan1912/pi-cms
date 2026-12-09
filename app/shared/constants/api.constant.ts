@@ -37,3 +37,16 @@ export const API_SETTINGS = {
   WORKSPACE: "/settings/workspace",
   PROFILE: "/settings/profile",
 } as const
+
+/** Supabase Auth (GoTrue) endpoints, relative to `VITE_SUPABASE_URL`. */
+export const API_AUTH = {
+  /** `?grant_type=password` signs in, `?grant_type=refresh_token` refreshes. */
+  TOKEN_URL: "auth/v1/token",
+  LOGOUT_URL: "auth/v1/logout",
+  USER_URL: "auth/v1/user",
+} as const
+
+export const AUTH_GRANT_TYPE = {
+  PASSWORD: "password",
+  REFRESH_TOKEN: "refresh_token",
+} as const

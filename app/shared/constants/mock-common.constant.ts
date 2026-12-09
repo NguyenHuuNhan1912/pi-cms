@@ -13,9 +13,9 @@ import type {
 export const MOCK_USERS: IUser[] = [
   {
     id: "u-linh",
-    name: "Linh Pham",
-    initials: "LP",
-    email: "linh.pham@pi-cms.dev",
+    name: "Nguyen Huu Nhan",
+    initials: "HN",
+    email: "nhan.nguyen@pi-cms.dev",
     avatarColor: "#00A76F",
     role: EUserRole.Admin,
     jobTitle: "Senior Frontend Engineer",

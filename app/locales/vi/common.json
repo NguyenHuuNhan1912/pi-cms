@@ -170,5 +170,9 @@
   "error": {
     "title": "Đã có lỗi xảy ra",
     "description": "Đã xảy ra lỗi không mong muốn."
+  },
+  "password": {
+    "show": "Hiện mật khẩu",
+    "hide": "Ẩn mật khẩu"
   }
 }

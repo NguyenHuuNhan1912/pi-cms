@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type FormEvent } from "react"
+import { Fragment, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -33,7 +33,12 @@ export function NotificationsSection({ value }: INotificationsSectionProps) {
   const { updateNotifications } = useSettingsMutations()
   const [draft, setDraft] = useState(value)
 
-  useEffect(() => setDraft(value), [value])
+  // Re-sync the draft when the saved value changes (during render, no effect)
+  const [prevValue, setPrevValue] = useState(value)
+  if (prevValue !== value) {
+    setPrevValue(value)
+    setDraft(value)
+  }
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()

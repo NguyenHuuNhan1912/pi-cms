@@ -13,9 +13,15 @@ function useActiveHeading(idsKey: string) {
     idsKey.split("|")[0] || null
   )
 
+  // New headings: start from the first one (during render, no effect)
+  const [prevIdsKey, setPrevIdsKey] = useState(idsKey)
+  if (prevIdsKey !== idsKey) {
+    setPrevIdsKey(idsKey)
+    setActive(idsKey.split("|")[0] || null)
+  }
+
   useEffect(() => {
     const ids = idsKey ? idsKey.split("|") : []
-    setActive(ids[0] ?? null)
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => Boolean(element))

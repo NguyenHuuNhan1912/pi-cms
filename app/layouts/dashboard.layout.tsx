@@ -7,7 +7,14 @@ import { AppHeader } from "~/components/header/app-header"
 import { CommandPalette } from "~/components/header/command-palette"
 import { AppSidebar } from "~/components/sidebar/app-sidebar"
 import { Sheet, SheetContent, SheetTitle } from "~/components/ui/sheet"
+import { authHelper } from "~/helpers/auth.helper"
 import { useUiStore } from "~/stores/ui.store"
+
+import type { Route } from "./+types/dashboard.layout"
+
+/** Every /dashboard/* page needs a session; otherwise → /auth/login?redirectTo=… */
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
+  authHelper.handleProtectedRoute("PRIVATE", request)
 
 /**
  * App shell.

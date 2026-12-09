@@ -18,12 +18,14 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu"
+import { useLogout } from "~/hooks/apis/use-auth-api"
 import { MOCK_CURRENT_USER } from "~/shared/constants/mock-common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 
 export function ProfileMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const logout = useLogout()
   const user = MOCK_CURRENT_USER
 
   return (
@@ -73,7 +75,11 @@ export function ProfileMenu() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
           <LogOutIcon aria-hidden="true" />
           {t("header.logout")}
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>

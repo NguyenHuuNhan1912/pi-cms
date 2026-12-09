@@ -5,8 +5,12 @@ export const BASE_ROUTES = {
   EDIT: ":id/edit",
 } as const
 
+/** Route segments. Everything except auth is nested under `/dashboard`. */
 export const ROUTES = {
   HOME: "/",
+  AUTH: {
+    LOGIN: "auth/login",
+  },
   DASHBOARD: "dashboard",
   SNIPPETS: {
     BASE: "snippets",
@@ -28,25 +32,28 @@ export const ROUTES = {
   SETTINGS: "settings",
 } as const
 
+const DASHBOARD = `/${ROUTES.DASHBOARD}`
+
 /** Absolute URLs for links and navigation. */
 export const PATHS = {
-  DASHBOARD: "/dashboard",
-  SNIPPETS: "/snippets",
-  SNIPPET_FAVORITES: "/snippets/favorites",
-  SNIPPET_CREATE: "/snippets/create",
-  SNIPPET_DETAIL: (id: string) => `/snippets/${id}`,
-  SNIPPET_EDIT: (id: string) => `/snippets/${id}/edit`,
-  COMPONENTS: "/components",
-  HELPERS: "/helpers",
-  HOOKS: "/hooks",
-  API_EXAMPLES: "/api-examples",
-  TYPES: "/types",
-  CONFIGURATION: "/configuration",
-  TIPS: "/tips",
-  TIP_DETAIL: (id: string) => `/tips/${id}`,
-  CATEGORIES: "/categories",
-  TAGS: "/tags",
-  COLLECTIONS: "/collections",
-  USERS: "/users",
-  SETTINGS: "/settings",
+  LOGIN: `/${ROUTES.AUTH.LOGIN}`,
+  DASHBOARD,
+  SNIPPETS: `${DASHBOARD}/snippets`,
+  SNIPPET_FAVORITES: `${DASHBOARD}/snippets/favorites`,
+  SNIPPET_CREATE: `${DASHBOARD}/snippets/create`,
+  SNIPPET_DETAIL: (id: string) => `${DASHBOARD}/snippets/${id}`,
+  SNIPPET_EDIT: (id: string) => `${DASHBOARD}/snippets/${id}/edit`,
+  COMPONENTS: `${DASHBOARD}/components`,
+  HELPERS: `${DASHBOARD}/helpers`,
+  HOOKS: `${DASHBOARD}/hooks`,
+  API_EXAMPLES: `${DASHBOARD}/api-examples`,
+  TYPES: `${DASHBOARD}/types`,
+  CONFIGURATION: `${DASHBOARD}/configuration`,
+  TIPS: `${DASHBOARD}/tips`,
+  TIP_DETAIL: (id: string) => `${DASHBOARD}/tips/${id}`,
+  CATEGORIES: `${DASHBOARD}/categories`,
+  TAGS: `${DASHBOARD}/tags`,
+  COLLECTIONS: `${DASHBOARD}/collections`,
+  USERS: `${DASHBOARD}/users`,
+  SETTINGS: `${DASHBOARD}/settings`,
 } as const

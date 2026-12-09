@@ -42,11 +42,9 @@ export default function TaxonomyPage() {
   const tags = useTagList()
   const collections = useCollectionList()
 
-  const sectionRefs = {
-    categories: useRef<HTMLDivElement>(null),
-    tags: useRef<HTMLDivElement>(null),
-    collections: useRef<HTMLDivElement>(null),
-  }
+  const categoriesRef = useRef<HTMLDivElement>(null)
+  const tagsRef = useRef<HTMLDivElement>(null)
+  const collectionsRef = useRef<HTMLDivElement>(null)
   const previous = useRef<TTaxonomyTab | null>(null)
 
   useEffect(() => {
@@ -54,11 +52,15 @@ export default function TaxonomyPage() {
     const isFirst = previous.current === null
     previous.current = active
     if (isFirst && active === "categories") return
+    const sectionRefs = {
+      categories: categoriesRef,
+      tags: tagsRef,
+      collections: collectionsRef,
+    }
     sectionRefs[active].current?.scrollIntoView({
       behavior: isFirst ? "auto" : "smooth",
       block: "start",
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active])
 
   const counts: Record<TTaxonomyTab, number | undefined> = {
@@ -119,7 +121,7 @@ export default function TaxonomyPage() {
 
       <div className="flex flex-wrap items-start gap-6">
         <div
-          ref={sectionRefs.categories}
+          ref={categoriesRef}
           className="min-w-0 shrink grow-[999] basis-[560px] scroll-mt-20"
         >
           <CategoriesCard
@@ -128,14 +130,14 @@ export default function TaxonomyPage() {
           />
         </div>
         <div
-          ref={sectionRefs.tags}
+          ref={tagsRef}
           className="min-w-0 shrink grow basis-[360px] scroll-mt-20"
         >
           <TagsCard tags={tags.data ?? []} isLoading={tags.isLoading} />
         </div>
       </div>
 
-      <div ref={sectionRefs.collections} className="scroll-mt-20">
+      <div ref={collectionsRef} className="scroll-mt-20">
         <CollectionsSection
           collections={collections.data ?? []}
           isLoading={collections.isLoading}

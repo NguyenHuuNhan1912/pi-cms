@@ -1,6 +1,6 @@
 import dayjs from "dayjs"
 import { CalendarIcon, GlobeIcon } from "lucide-react"
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -43,8 +43,17 @@ export function LanguageSection({ value }: ILanguageSectionProps) {
   const [language, setLanguage] = useState<ELanguage>(current)
   const [regional, setRegional] = useState<IRegionalSettings>(value)
 
-  useEffect(() => setRegional(value), [value])
-  useEffect(() => setLanguage(current), [current])
+  // Re-sync the drafts when the saved values change (during render, no effect)
+  const [prevValue, setPrevValue] = useState(value)
+  if (prevValue !== value) {
+    setPrevValue(value)
+    setRegional(value)
+  }
+  const [prevCurrent, setPrevCurrent] = useState(current)
+  if (prevCurrent !== current) {
+    setPrevCurrent(current)
+    setLanguage(current)
+  }
 
   const formatSample = (format: TDateFormat) =>
     dayjs()
