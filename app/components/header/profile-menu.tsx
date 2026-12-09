@@ -18,15 +18,15 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu"
-import { useLogout } from "~/hooks/apis/use-auth-api"
-import { MOCK_CURRENT_USER } from "~/shared/constants/mock-common.constant"
+import { Skeleton } from "~/components/ui/skeleton"
+import { useLogout, useProfile } from "~/hooks/apis/use-auth-api"
 import { PATHS } from "~/shared/constants/routes.constant"
 
 export function ProfileMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const logout = useLogout()
-  const user = MOCK_CURRENT_USER
+  const { data: profile, isPending } = useProfile()
 
   return (
     <DropdownMenu>
@@ -34,7 +34,11 @@ export function ProfileMenu() {
         aria-label={t("header.accountMenu")}
         className="relative inline-flex size-9 items-center justify-center rounded-full outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <UserAvatar user={user} />
+        {profile ? (
+          <UserAvatar user={profile} />
+        ) : (
+          <Skeleton className="size-8 rounded-full" />
+        )}
         <span
           aria-hidden="true"
           className="absolute end-0.5 bottom-0.5 size-2.5 rounded-full bg-success-solid ring-2 ring-header"
@@ -42,12 +46,31 @@ export function ProfileMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60">
         <div className="flex items-center gap-3 px-2 py-2">
-          <UserAvatar user={user} size="lg" />
-          <div className="min-w-0">
-            <p className="truncate text-body-sm font-semibold">{user.name}</p>
-            <p className="truncate text-caption text-muted-foreground">
-              {user.email}
-            </p>
+          {profile ? (
+            <UserAvatar user={profile} size="lg" />
+          ) : (
+            <Skeleton className="size-9 rounded-full" />
+          )}
+          <div className="min-w-0 flex-1">
+            {profile ? (
+              <>
+                <p className="truncate text-body-sm font-semibold">
+                  {profile.name}
+                </p>
+                <p className="truncate text-caption text-muted-foreground">
+                  {profile.email}
+                </p>
+              </>
+            ) : isPending ? (
+              <div className="flex flex-col gap-1.5" aria-hidden="true">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-3 w-36" />
+              </div>
+            ) : (
+              <p className="text-body-sm text-muted-foreground">
+                {t("header.profileUnavailable")}
+              </p>
+            )}
           </div>
         </div>
         <DropdownMenuSeparator />

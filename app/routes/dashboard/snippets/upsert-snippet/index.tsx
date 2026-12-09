@@ -19,7 +19,7 @@ import {
 } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { Link, useBlocker, useNavigate, useParams } from "react-router"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { EmptyState } from "~/components/common/empty-state"
 import { PageHeader } from "~/components/common/page-header"

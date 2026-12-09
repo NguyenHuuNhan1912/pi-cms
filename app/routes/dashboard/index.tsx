@@ -2,7 +2,7 @@ import { PlusIcon, UploadIcon } from "lucide-react"
 import { useRef, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { PageHeader } from "~/components/common/page-header"
 import { Button, buttonVariants } from "~/components/ui/button"

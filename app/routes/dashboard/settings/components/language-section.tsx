@@ -2,7 +2,7 @@ import dayjs from "dayjs"
 import { CalendarIcon, GlobeIcon } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { Label } from "~/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group"

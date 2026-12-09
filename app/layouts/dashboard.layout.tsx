@@ -5,6 +5,7 @@ import { Outlet, useLocation } from "react-router"
 
 import { AppHeader } from "~/components/header/app-header"
 import { CommandPalette } from "~/components/header/command-palette"
+import { RouteLoading } from "~/components/loading"
 import { AppSidebar } from "~/components/sidebar/app-sidebar"
 import { Sheet, SheetContent, SheetTitle } from "~/components/ui/sheet"
 import { authHelper } from "~/helpers/auth.helper"
@@ -75,6 +76,7 @@ export default function DashboardLayout() {
         </main>
       </div>
 
+      <RouteLoading />
       <CommandPalette />
     </div>
   )

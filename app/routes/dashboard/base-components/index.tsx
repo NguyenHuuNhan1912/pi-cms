@@ -6,7 +6,7 @@ import {
 } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { DataPagination } from "~/components/common/data-pagination"
 import { EmptyState } from "~/components/common/empty-state"

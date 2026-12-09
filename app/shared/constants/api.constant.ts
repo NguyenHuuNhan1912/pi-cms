@@ -38,10 +38,17 @@ export const API_SETTINGS = {
   PROFILE: "/settings/profile",
 } as const
 
+/** Supabase database (PostgREST): `/rest/v1/<table>`. */
+export const API_SUPABASE = {
+  TABLE: (table: string) => `rest/v1/${table}`,
+} as const
+
 /** Supabase Auth (GoTrue) endpoints, relative to `VITE_SUPABASE_URL`. */
 export const API_AUTH = {
   /** `?grant_type=password` signs in, `?grant_type=refresh_token` refreshes. */
   TOKEN_URL: "auth/v1/token",
+  /** Browser redirect to the OAuth provider (Google…), not an XHR. */
+  AUTHORIZE_URL: "auth/v1/authorize",
   LOGOUT_URL: "auth/v1/logout",
   USER_URL: "auth/v1/user",
 } as const
@@ -49,4 +56,24 @@ export const API_AUTH = {
 export const AUTH_GRANT_TYPE = {
   PASSWORD: "password",
   REFRESH_TOKEN: "refresh_token",
+  /** Exchange the `?code=` of an OAuth redirect for a session. */
+  PKCE: "pkce",
 } as const
+
+/** Providers enabled in Supabase → Authentication → Providers. */
+export const OAUTH_PROVIDER = {
+  GOOGLE: "google",
+  GITHUB: "github",
+} as const
+
+export type TOAuthProvider =
+  (typeof OAUTH_PROVIDER)[keyof typeof OAUTH_PROVIDER]
+
+/** Brand names as shown in buttons and error messages. */
+export const OAUTH_PROVIDER_LABEL: Record<TOAuthProvider, string> = {
+  google: "Google",
+  github: "GitHub",
+}
+
+export const isOAuthProvider = (value: unknown): value is TOAuthProvider =>
+  Object.values(OAUTH_PROVIDER).includes(value as TOAuthProvider)

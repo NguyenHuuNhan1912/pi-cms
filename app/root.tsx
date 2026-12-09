@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root"
 import "./app.css"
+import { AppLoading } from "~/components/loading"
 import { AppProviders } from "~/providers"
 import { APP_NAME } from "~/shared/constants/common.constant"
 
@@ -54,16 +55,9 @@ export default function App() {
   )
 }
 
-/** Shown while the SPA boots. */
+/** Shown while the SPA boots (and while the first route's loaders run). */
 export function HydrateFallback() {
-  return (
-    <div className="flex min-h-svh items-center justify-center bg-background">
-      <span
-        aria-label="Loading"
-        className="size-8 animate-spin rounded-full border-2 border-border border-t-brand"
-      />
-    </div>
-  )
+  return <AppLoading />
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

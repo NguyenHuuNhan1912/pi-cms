@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { toast } from "sonner"
+import { toast } from "~/lib/toast"
 
 import { UserAvatar } from "~/components/common/user-avatar"
 import { Button } from "~/components/ui/button"

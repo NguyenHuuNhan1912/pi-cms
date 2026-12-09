@@ -1,9 +1,10 @@
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { SnippetService } from "~/services/snippet.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -86,12 +87,12 @@ export function useSnippetMutations() {
   const onSuccess = () => invalidate()
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TSnippetPayload) =>
         SnippetService.CreateSnippet(payload),
       onSuccess,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({
         id,
         payload,
@@ -101,23 +102,23 @@ export function useSnippetMutations() {
       }) => SnippetService.UpdateSnippet(id, payload),
       onSuccess,
     }),
-    duplicate: useMutation({
+    duplicate: useMutationApi({
       mutationFn: (id: string) => SnippetService.DuplicateSnippet(id),
       onSuccess,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => SnippetService.DeleteSnippet(id),
       onSuccess,
     }),
-    restore: useMutation({
+    restore: useMutationApi({
       mutationFn: SnippetService.RestoreSnippet,
       onSuccess,
     }),
-    toggleFavorite: useMutation({
+    toggleFavorite: useMutationApi({
       mutationFn: (id: string) => SnippetService.ToggleFavorite(id),
       onSuccess,
     }),
-    trackCopy: useMutation({
+    trackCopy: useMutationApi({
       mutationFn: (id: string) => SnippetService.TrackCopy(id),
     }),
   }

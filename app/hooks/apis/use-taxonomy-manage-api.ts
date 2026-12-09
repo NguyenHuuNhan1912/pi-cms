@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+
+import useMutationApi from "~/hooks/use-mutation-api"
 
 import { TaxonomyService } from "~/services/taxonomy.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -39,12 +41,12 @@ export function useCategoryMutations() {
   const onSuccess = () => client.invalidateQueries({ queryKey })
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TCategoryPayload) =>
         TaxonomyService.CreateCategory(payload),
       onSuccess,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({
         id,
         payload,
@@ -54,12 +56,12 @@ export function useCategoryMutations() {
       }) => TaxonomyService.UpdateCategory(id, payload),
       onSuccess,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => TaxonomyService.DeleteCategory(id),
       onSuccess,
     }),
     /** Optimistic: the table reorders immediately, rolls back on error. */
-    reorder: useMutation({
+    reorder: useMutationApi({
       mutationFn: (ids: string[]) => TaxonomyService.ReorderCategory(ids),
       onMutate: async (ids) => {
         await client.cancelQueries({ queryKey })
@@ -87,16 +89,16 @@ export function useTagMutations() {
     client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.TAGS] })
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TTagPayload) => TaxonomyService.CreateTag(payload),
       onSuccess,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({ id, payload }: { id: string; payload: TTagPayload }) =>
         TaxonomyService.UpdateTag(id, payload),
       onSuccess,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => TaxonomyService.DeleteTag(id),
       onSuccess,
     }),
@@ -109,12 +111,12 @@ export function useCollectionMutations() {
     client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.COLLECTIONS] })
 
   return {
-    create: useMutation({
+    create: useMutationApi({
       mutationFn: (payload: TCollectionPayload) =>
         TaxonomyService.CreateCollection(payload),
       onSuccess,
     }),
-    update: useMutation({
+    update: useMutationApi({
       mutationFn: ({
         id,
         payload,
@@ -124,7 +126,7 @@ export function useCollectionMutations() {
       }) => TaxonomyService.UpdateCollection(id, payload),
       onSuccess,
     }),
-    remove: useMutation({
+    remove: useMutationApi({
       mutationFn: (id: string) => TaxonomyService.DeleteCollection(id),
       onSuccess,
     }),

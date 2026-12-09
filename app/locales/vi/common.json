@@ -54,7 +54,8 @@
     "profile": "Hồ sơ",
     "keyboardShortcuts": "Phím tắt",
     "myFavorites": "Mục yêu thích",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "profileUnavailable": "Không tải được thông tin tài khoản"
   },
   "notifications": {
     "commented": "<b>{{name}}</b> đã bình luận về <b>{{target}}</b>",
@@ -97,7 +98,8 @@
     "more": "Thao tác khác",
     "remove": "Gỡ bỏ",
     "upload": "Tải lên",
-    "preview": "Xem trước"
+    "preview": "Xem trước",
+    "dismiss": "Bỏ qua"
   },
   "toast": {
     "copied": "Đã sao chép vào clipboard",
@@ -193,5 +195,9 @@
     "adminTitle": "Quản trị viên workspace",
     "message": "Nhắn tin",
     "messageLabel": "Gửi email cho {{name}}"
+  },
+  "loading": {
+    "processing": "Đang xử lý…",
+    "page": "Đang tải trang…"
   }
 }

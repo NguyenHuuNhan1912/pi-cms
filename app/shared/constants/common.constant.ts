@@ -11,6 +11,8 @@ export const STORAGE_KEYS = {
   LANGUAGE: "pi-cms.language",
   THEME: "pi-cms.theme",
   UI: "pi-cms.ui",
+  /** sessionStorage: PKCE verifier + where to go while away at the OAuth provider. */
+  OAUTH: "pi-cms.oauth",
 } as const
 
 export const DEFAULT_PAGE_SIZE = 8

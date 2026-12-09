@@ -1,3 +1,5 @@
+import type { TCamelKeys } from "~/helpers/case.helper"
+
 export interface ILoginPayload {
   email: string
   password: string
@@ -8,19 +10,52 @@ export interface IToken {
   refreshToken?: string
 }
 
-/** Supabase `user` object, already camelCased by the axios interceptor. */
-export interface IAuthUser {
+/** Raw `GET /auth/v1/user` body, exactly as Supabase sends it (snake_case). */
+export interface IAuthUserResponse {
   id: string
   aud?: string
   role?: string
   email?: string
   phone?: string
-  emailConfirmedAt?: string
-  lastSignInAt?: string
+  email_confirmed_at?: string
+  last_sign_in_at?: string
+  created_at?: string
+  updated_at?: string
+  user_metadata?: {
+    full_name?: string
+    name?: string
+    avatar_url?: string
+    picture?: string
+    /** GitHub login, e.g. `octocat` (GitHub has no `full_name` if unset). */
+    user_name?: string
+    preferred_username?: string
+    [key: string]: unknown
+  }
+  app_metadata?: {
+    provider?: string
+    providers?: string[]
+    [key: string]: unknown
+  }
+}
+
+/**
+ * The same user after `caseHelper.keysToCamel` (run by the axios interceptor):
+ * `user_metadata.full_name` → `userMetadata.fullName`, …
+ */
+export type IAuthUser = TCamelKeys<IAuthUserResponse>
+
+/** What the UI shows for the signed-in user (header, profile menu). */
+export interface IProfile {
+  id: string
+  email: string
+  name: string
+  initials: string
+  avatarUrl?: string
+  /** Initials background when there is no photo; stable per user id. */
+  avatarColor: string
+  /** `google`, `email`… */
+  provider?: string
   createdAt?: string
-  updatedAt?: string
-  appMetadata?: Record<string, unknown>
-  userMetadata?: Record<string, unknown>
 }
 
 /**
