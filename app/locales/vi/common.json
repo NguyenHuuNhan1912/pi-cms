@@ -174,5 +174,24 @@
   "password": {
     "show": "Hiện mật khẩu",
     "hide": "Ẩn mật khẩu"
+  },
+  "forbidden": {
+    "title": "Bạn không có quyền truy cập trang này",
+    "description": "Trang này chỉ dành cho tài khoản {{role}}. Hãy nhờ quản trị viên nâng quyền cho bạn, hoặc quay lại kho kiến thức.",
+    "backHome": "Về trang tổng quan",
+    "requestAccess": "Yêu cầu quyền truy cập",
+    "requestSubject": "[PI-CMS] Yêu cầu quyền truy cập",
+    "requestBody": "Chào bạn, mình cần quyền {{role}} để mở {{path}}. Cảm ơn!",
+    "log": {
+      "status": "403 Forbidden",
+      "withPermission": "// vai trò “{{role}}” thiếu quyền {{permission}}",
+      "withoutPermission": "// vai trò “{{role}}” không được mở trang này"
+    },
+    "yourRole": "Vai trò của bạn",
+    "requiredRole": "Vai trò yêu cầu",
+    "admins": "Quản trị viên",
+    "adminTitle": "Quản trị viên workspace",
+    "message": "Nhắn tin",
+    "messageLabel": "Gửi email cho {{name}}"
   }
 }
