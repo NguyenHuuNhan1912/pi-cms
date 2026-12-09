@@ -12,7 +12,15 @@ import "./app.css"
 import { AppProviders } from "~/providers"
 import { APP_NAME } from "~/shared/constants/common.constant"
 
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "manifest", href: "/site.webmanifest" },
+]
+
 export const meta: Route.MetaFunction = () => [
+  { name: "theme-color", content: "#00A76F" },
   { title: `${APP_NAME} — Developer Knowledge Management` },
   {
     name: "description",
