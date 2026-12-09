@@ -174,5 +174,24 @@
   "password": {
     "show": "Show password",
     "hide": "Hide password"
+  },
+  "forbidden": {
+    "title": "You don’t have access to this page",
+    "description": "This page is only available to {{role}} accounts. Ask a workspace admin to upgrade your role, or head back to the knowledge base.",
+    "backHome": "Back to dashboard",
+    "requestAccess": "Request access",
+    "requestSubject": "[PI-CMS] Access request",
+    "requestBody": "Hi, I need {{role}} access to open {{path}}. Thank you!",
+    "log": {
+      "status": "403 Forbidden",
+      "withPermission": "// role “{{role}}” lacks permission {{permission}}",
+      "withoutPermission": "// role “{{role}}” can’t open this page"
+    },
+    "yourRole": "Your role",
+    "requiredRole": "Required role",
+    "admins": "Workspace admins",
+    "adminTitle": "Workspace admin",
+    "message": "Message",
+    "messageLabel": "Email {{name}}"
   }
 }

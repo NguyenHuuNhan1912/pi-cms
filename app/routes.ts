@@ -64,6 +64,9 @@ export default [
     route(ROUTES.USERS, COMING_SOON, { id: "users" }),
     route(ROUTES.SETTINGS, "routes/dashboard/settings/index.tsx"),
 
+    // Errors
+    route(ROUTES.FORBIDDEN, "routes/dashboard/forbidden/index.tsx"),
+
     // 404 inside the app shell
     route("*", "routes/dashboard/not-found/index.tsx"),
   ]),

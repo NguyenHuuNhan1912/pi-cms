@@ -30,6 +30,7 @@ export const ROUTES = {
   },
   USERS: "users",
   SETTINGS: "settings",
+  FORBIDDEN: "forbidden",
 } as const
 
 const DASHBOARD = `/${ROUTES.DASHBOARD}`
@@ -56,4 +57,5 @@ export const PATHS = {
   COLLECTIONS: `${DASHBOARD}/collections`,
   USERS: `${DASHBOARD}/users`,
   SETTINGS: `${DASHBOARD}/settings`,
+  FORBIDDEN: `${DASHBOARD}/forbidden`,
 } as const
