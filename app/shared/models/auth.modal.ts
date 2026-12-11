@@ -1,4 +1,5 @@
 import type { TCamelKeys } from "~/helpers/case.helper"
+import type { ERole } from "~/shared/enums/common.enum"
 
 export interface ILoginPayload {
   email: string
@@ -34,6 +35,8 @@ export interface IAuthUserResponse {
   app_metadata?: {
     provider?: string
     providers?: string[]
+    /** `"admin"` grants write access; set from the Supabase dashboard / SQL. */
+    role?: string
     [key: string]: unknown
   }
 }
@@ -53,6 +56,8 @@ export interface IProfile {
   avatarUrl?: string
   /** Initials background when there is no photo; stable per user id. */
   avatarColor: string
+  /** From `app_metadata.role`: `admin` → admin, anything else → user. */
+  role: ERole
   /** `google`, `email`… */
   provider?: string
   createdAt?: string

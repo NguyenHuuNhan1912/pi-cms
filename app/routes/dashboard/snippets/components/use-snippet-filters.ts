@@ -3,7 +3,7 @@ import { useMatches, useNavigate, useSearchParams } from "react-router"
 
 import { DEFAULT_PAGE_SIZE } from "~/shared/constants/common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
-import { ECodeLanguage, EResourceStatus } from "~/shared/enums/common.enum"
+import { ECodeLanguage } from "~/shared/enums/common.enum"
 import type {
   ISnippetParams,
   TSnippetSort,
@@ -22,11 +22,9 @@ export const SNIPPET_SORTS: Record<
 }
 
 const DEFAULT_SORT: TSnippetSort = "updated"
-const TABS: TSnippetTab[] = ["all", "favorites", "drafts", "archived"]
 
 /** Search-param names. */
 const P = {
-  TAB: "tab",
   KEYWORD: "q",
   LANGUAGE: "language",
   CATEGORY: "category",
@@ -61,12 +59,7 @@ export function useSnippetFilters() {
   )
 
   const state = useMemo(() => {
-    const tabParam = searchParams.get(P.TAB) as TSnippetTab | null
-    const tab: TSnippetTab = isFavoritesRoute
-      ? "favorites"
-      : tabParam && TABS.includes(tabParam) && tabParam !== "favorites"
-        ? tabParam
-        : "all"
+    const tab: TSnippetTab = isFavoritesRoute ? "favorites" : "all"
     const language = searchParams.get(P.LANGUAGE)
     const sortParam = searchParams.get(P.SORT) as TSnippetSort | null
     const page = Number(searchParams.get(P.PAGE)) || 1
@@ -92,12 +85,6 @@ export function useSnippetFilters() {
       categoryId: state.categoryId ?? undefined,
       tags: state.tags.length ? state.tags : undefined,
       favoritesOnly: state.tab === "favorites" || undefined,
-      status:
-        state.tab === "drafts"
-          ? EResourceStatus.Draft
-          : state.tab === "archived"
-            ? EResourceStatus.Archived
-            : undefined,
       ...SNIPPET_SORTS[state.sort],
     }),
     [state]
@@ -134,13 +121,11 @@ export function useSnippetFilters() {
     [setSearchParams]
   )
 
-  /** Favorites is a route; other tabs are a `tab` param on `/snippets`. */
+  /** Favorites is a route: `/snippets/favorites`. */
   const setTab = useCallback(
     (tab: TSnippetTab) => {
       const next = new URLSearchParams(searchParams)
       next.delete(P.PAGE)
-      next.delete(P.TAB)
-      if (tab !== "all" && tab !== "favorites") next.set(P.TAB, tab)
       const search = next.toString()
       navigate({
         pathname:

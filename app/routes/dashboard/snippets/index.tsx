@@ -1,3 +1,4 @@
+import type { RowSelectionState } from "@tanstack/react-table"
 import { DownloadIcon, PlusIcon, StarIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -8,6 +9,8 @@ import { EmptyState } from "~/components/common/empty-state"
 import { PageHeader } from "~/components/common/page-header"
 import { Button, buttonVariants } from "~/components/ui/button"
 import { useSnippetCounts, useSnippetList } from "~/hooks/apis/use-snippet-api"
+import { usePermission } from "~/hooks/use-permission"
+import { cn } from "~/lib/utils"
 import { PATHS } from "~/shared/constants/routes.constant"
 import type { TSnippetTab } from "~/shared/models/snippet.model"
 
@@ -24,6 +27,7 @@ import { downloadSnippets } from "./utils"
 export default function SnippetsPage() {
   const { t } = useTranslation("snippets")
   const filters = useSnippetFilters()
+  const { canManage } = usePermission()
   const { dataList, totalPage, totalElement, isLoading, isFetching } =
     useSnippetList(filters.params)
   const { data: counts } = useSnippetCounts()
@@ -34,7 +38,9 @@ export default function SnippetsPage() {
     confirmDelete,
     isDeleting,
   } = useSnippetActions()
-  const [selected, setSelected] = useState<Set<string>>(new Set())
+  // Row ids picked for export, kept across pages
+  const [selected, setSelected] = useState<RowSelectionState>({})
+  const selectedCount = Object.keys(selected).length
 
   const from = totalElement ? (filters.page - 1) * filters.size + 1 : 0
   const to = Math.min(filters.page * filters.size, totalElement)
@@ -46,13 +52,11 @@ export default function SnippetsPage() {
       label: t("tabs.favorites"),
       count: counts?.favorites,
     },
-    { value: "drafts", label: t("tabs.drafts"), count: counts?.drafts },
-    { value: "archived", label: t("tabs.archived") },
   ]
 
   const handleExport = () => {
-    const items = selected.size
-      ? dataList.filter((item) => selected.has(item.id))
+    const items = selectedCount
+      ? dataList.filter((item) => selected[item.id])
       : dataList
     downloadSnippets(items)
     showActionToast({
@@ -77,7 +81,8 @@ export default function SnippetsPage() {
       title={t(`empty.${filters.tab}Title`)}
       description={t(`empty.${filters.tab}Description`)}
       action={
-        filters.tab === "all" && (
+        filters.tab === "all" &&
+        canManage && (
           <Link to={PATHS.SNIPPET_CREATE} className={buttonVariants()}>
             <PlusIcon aria-hidden="true" />
             {t("list.addNew")}
@@ -88,7 +93,12 @@ export default function SnippetsPage() {
   )
 
   return (
-    <div className="flex flex-col gap-6 max-sm:gap-4 max-sm:pb-20">
+    <div
+      className={cn(
+        "flex flex-col gap-6 max-sm:gap-4",
+        canManage && "max-sm:pb-20"
+      )}
+    >
       <PageHeader
         title={t("list.title")}
         description={t("list.description")}
@@ -103,13 +113,15 @@ export default function SnippetsPage() {
               <DownloadIcon aria-hidden="true" />
               {t("common:actions.export")}
             </Button>
-            <Link
-              to={PATHS.SNIPPET_CREATE}
-              className={buttonVariants({ className: "max-sm:hidden" })}
-            >
-              <PlusIcon aria-hidden="true" />
-              {t("list.addNew")}
-            </Link>
+            {canManage && (
+              <Link
+                to={PATHS.SNIPPET_CREATE}
+                className={buttonVariants({ className: "max-sm:hidden" })}
+              >
+                <PlusIcon aria-hidden="true" />
+                {t("list.addNew")}
+              </Link>
+            )}
           </>
         }
       />
@@ -121,7 +133,7 @@ export default function SnippetsPage() {
             items={tabs}
             value={filters.tab}
             onValueChange={(tab) => {
-              setSelected(new Set())
+              setSelected({})
               filters.setTab(tab)
             }}
           />
@@ -164,7 +176,7 @@ export default function SnippetsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 max-sm:mt-4 max-sm:justify-center max-sm:border-0 max-sm:px-0">
           <span className="text-body-sm text-muted-foreground max-sm:hidden">
             {t("common:table.selected", {
-              selected: selected.size,
+              selected: selectedCount,
               total: totalElement,
             })}
             {" · "}
@@ -182,15 +194,17 @@ export default function SnippetsPage() {
       </section>
 
       {/* Mobile: primary action docked at the bottom */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card px-4 py-3 sm:hidden">
-        <Link
-          to={PATHS.SNIPPET_CREATE}
-          className={buttonVariants({ size: "lg", className: "w-full" })}
-        >
-          <PlusIcon aria-hidden="true" />
-          {t("list.addShort")}
-        </Link>
-      </div>
+      {canManage && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card px-4 py-3 sm:hidden">
+          <Link
+            to={PATHS.SNIPPET_CREATE}
+            className={buttonVariants({ size: "lg", className: "w-full" })}
+          >
+            <PlusIcon aria-hidden="true" />
+            {t("list.addShort")}
+          </Link>
+        </div>
+      )}
 
       <DeleteSnippetDialog
         snippet={pendingDelete}

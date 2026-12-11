@@ -12,6 +12,17 @@ export enum ECodeLanguage {
   Html = "HTML",
   Vue = "VUE",
   Angular = "ANGULAR",
+  Scss = "SCSS",
+  Go = "GO",
+  Java = "JAVA",
+  Php = "PHP",
+  C = "C",
+  Cpp = "CPP",
+  CSharp = "CSHARP",
+  Rust = "RUST",
+  Kotlin = "KOTLIN",
+  Swift = "SWIFT",
+  Dart = "DART",
 }
 
 export enum EResourceStatus {
@@ -76,4 +87,22 @@ export enum EErrorCode {
   EmailNotConfirmed = "email_not_confirmed",
   UserBanned = "user_banned",
   RateLimit = "over_request_rate_limit",
+  // PostgREST / Postgres codes the screens explain themselves
+  /** `.single()` read matched no row (missing snippet). */
+  NoRows = "PGRST116",
+  /** Unique constraint, e.g. a taken slug. */
+  UniqueViolation = "23505",
+  /** Foreign key, e.g. deleting a category that still has snippets. */
+  ForeignKeyViolation = "23503",
+  /** A required column got null. */
+  NotNullViolation = "23502",
+}
+
+/**
+ * Access level, from the Supabase user's `app_metadata.role`: `admin` may
+ * create, edit and delete; anyone else is a `user` and can only read.
+ */
+export enum ERole {
+  Admin = "admin",
+  User = "user",
 }

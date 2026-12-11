@@ -17,10 +17,12 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "~/components/ui/input-group"
+import errorHelper from "~/helpers/error.helper"
 import { useTagMutations } from "~/hooks/apis/use-taxonomy-manage-api"
 import { ColorPicker } from "~/routes/dashboard/taxonomy/components/color-picker"
 import { FormDialog } from "~/routes/dashboard/taxonomy/components/form-dialog"
 import { TAXONOMY_COLORS } from "~/services/taxonomy.service"
+import { EErrorCode } from "~/shared/enums/common.enum"
 import type { ITaxonomyTag, TTagPayload } from "~/shared/models/taxonomy.model"
 
 const NAME_MAX = 32
@@ -74,6 +76,7 @@ export function TagFormDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<z.input<typeof schema>, unknown, TTagPayload>({
     resolver: zodResolver(schema),
@@ -102,8 +105,13 @@ export function TagFormDialog({
         toast.success(t("tag.created", { name: values.name }))
       }
       onOpenChange(false)
-    } catch {
-      toast.error(t("saveFailed"))
+    } catch (error) {
+      // `tags.slug` is unique: another tag already has this name
+      if (errorHelper.getCode(error) === EErrorCode.UniqueViolation) {
+        setError("name", { message: t("validation.tagTaken") })
+      } else {
+        toast.error(t("saveFailed"))
+      }
     }
   })
 

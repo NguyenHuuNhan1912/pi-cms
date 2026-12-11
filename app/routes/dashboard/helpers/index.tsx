@@ -1,4 +1,4 @@
-import { PlusIcon, SearchIcon, UploadIcon, WrenchIcon } from "lucide-react"
+import { PlusIcon, UploadIcon, WrenchIcon } from "lucide-react"
 import { useRef, useState, type ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "~/lib/toast"
@@ -7,18 +7,6 @@ import { DataPagination } from "~/components/common/data-pagination"
 import { EmptyState } from "~/components/common/empty-state"
 import { PageHeader } from "~/components/common/page-header"
 import { Button } from "~/components/ui/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
   useHelperCategories,
@@ -26,6 +14,7 @@ import {
   useHelperList,
   useHelperMutations,
 } from "~/hooks/apis/use-helper-api"
+import { usePermission } from "~/hooks/use-permission"
 import { useDebounceValue } from "~/hooks/use-debounce-value"
 import { ECodeLanguage } from "~/shared/enums/common.enum"
 import type { THelperSort } from "~/shared/models/helper.model"
@@ -36,6 +25,7 @@ import {
   HelperFormDialog,
   type THelperDraft,
 } from "./components/helper-form-dialog"
+import { FilterPanelCustom } from "~/components/customs/filter-panel-custom"
 
 const PAGE_SIZE = 10
 const SORTS: THelperSort[] = ["copies", "updatedAt", "name"]
@@ -83,6 +73,7 @@ export default function HelpersPage() {
   /** `null` until the user toggles: the first card starts expanded. */
   const [expandedIds, setExpandedIds] = useState<Set<string> | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const { canManage } = usePermission()
   const [draft, setDraft] = useState<THelperDraft | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -145,33 +136,35 @@ export default function HelpersPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <>
-            <Button
-              variant="outline"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <UploadIcon aria-hidden="true" />
-              {t("importFromFile")}
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={IMPORT_ACCEPT}
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={handleImport}
-            />
-            <Button
-              onClick={() => {
-                setDraft(null)
-                setFormOpen(true)
-              }}
-            >
-              <PlusIcon aria-hidden="true" />
-              {t("addHelper")}
-            </Button>
-          </>
+          canManage && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <UploadIcon aria-hidden="true" />
+                {t("importFromFile")}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={IMPORT_ACCEPT}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={handleImport}
+              />
+              <Button
+                onClick={() => {
+                  setDraft(null)
+                  setFormOpen(true)
+                }}
+              >
+                <PlusIcon aria-hidden="true" />
+                {t("addHelper")}
+              </Button>
+            </>
+          )
         }
       />
 
@@ -187,50 +180,46 @@ export default function HelpersPage() {
         />
 
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <InputGroup className="w-full sm:w-[320px]">
-              <InputGroupAddon className="ps-3">
-                <SearchIcon aria-hidden="true" />
-              </InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder={t("search")}
-                aria-label={t("searchLabel")}
-              />
-            </InputGroup>
-            <span className="hidden flex-1 sm:block" />
-            <span
-              className="flex-1 text-body-sm text-muted-foreground sm:flex-none"
-              aria-live="polite"
-            >
-              {t("count", { count: totalElement })}
-            </span>
-            <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as THelperSort)}
-              items={SORTS.map((value) => ({
-                value,
-                label: t(`sort.${value}`),
-              }))}
-            >
-              <SelectTrigger
-                className="w-auto min-w-[170px]"
-                aria-label={t("sortLabel")}
-              >
-                <span className="text-muted-foreground">{t("sortPrefix")}</span>
-                <SelectValue className="truncate" />
-              </SelectTrigger>
-              <SelectContent>
-                {SORTS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`sort.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <FilterPanelCustom
+            fields={[
+              {
+                key: "keyword",
+                type: "keyword",
+                value: keyword,
+                onChange: setKeyword,
+                placeholder: t("search"),
+                "aria-label": t("searchLabel"),
+                className: "sm:w-[320px]",
+              },
+              { key: "spacer", type: "spacer", className: "sm:block" },
+              {
+                key: "count",
+                type: "custom",
+                render: (
+                  <span
+                    className="flex-1 text-body-sm text-muted-foreground sm:flex-none"
+                    aria-live="polite"
+                  >
+                    {t("count", { count: totalElement })}
+                  </span>
+                ),
+              },
+              {
+                key: "sort",
+                type: "select",
+                value: sortBy,
+                onChange: (value) =>
+                  setSortBy((value ?? sortBy) as THelperSort),
+                prefix: t("sortPrefix"),
+                "aria-label": t("sortLabel"),
+                options: SORTS.map((value) => ({
+                  value,
+                  label: t(`sort.${value}`),
+                })),
+                className: "w-auto min-w-[170px] sm:w-auto",
+              },
+            ]}
+          />
 
           {isLoading ? (
             Array.from({ length: 4 }, (_, index) => (

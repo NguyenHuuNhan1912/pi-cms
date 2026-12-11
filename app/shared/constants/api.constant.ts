@@ -43,6 +43,17 @@ export const API_SUPABASE = {
   TABLE: (table: string) => `rest/v1/${table}`,
 } as const
 
+/** `public` tables of the knowledge base. */
+export const SUPABASE_TABLE = {
+  COLLECTIONS: "collections",
+  CATEGORIES: "categories",
+  SNIPPETS: "snippets",
+  TAGS: "tags",
+  SNIPPET_TAGS: "snippet_tags",
+  /** Collection ↔ category links (many-to-many). */
+  COLLECTION_CATEGORIES: "collection_categories",
+} as const
+
 /** Supabase Auth (GoTrue) endpoints, relative to `VITE_SUPABASE_URL`. */
 export const API_AUTH = {
   /** `?grant_type=password` signs in, `?grant_type=refresh_token` refreshes. */

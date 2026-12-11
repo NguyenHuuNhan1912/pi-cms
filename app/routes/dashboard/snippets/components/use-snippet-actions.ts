@@ -5,6 +5,7 @@ import { toast } from "~/lib/toast"
 
 import { commonHelper } from "~/helpers/common.helper"
 import { useSnippetMutations } from "~/hooks/apis/use-snippet-api"
+import { usePermission } from "~/hooks/use-permission"
 import { PATHS } from "~/shared/constants/routes.constant"
 import type { ISnippet } from "~/shared/models/snippet.model"
 
@@ -19,6 +20,8 @@ import { showActionToast } from "./action-toast"
 let lastCopiedText: string | null = null
 
 export interface ISnippetActions {
+  /** Admin: edit, duplicate, delete and favorite are offered. */
+  canManage: boolean
   view: (snippet: ISnippet) => void
   edit: (snippet: ISnippet) => void
   duplicate: (snippet: ISnippet) => void
@@ -39,6 +42,7 @@ export function useSnippetActions({
   const { t } = useTranslation("snippets")
   const navigate = useNavigate()
   const mutations = useSnippetMutations()
+  const { canManage } = usePermission()
   const [pendingDelete, setPendingDelete] = useState<ISnippet | null>(null)
 
   const copyCode = async (snippet: ISnippet) => {
@@ -48,7 +52,8 @@ export function useSnippetActions({
       return
     }
     lastCopiedText = snippet.code
-    mutations.trackCopy.mutate(snippet.id)
+    // Writing copy_count is an update: read-only users can copy, not count
+    if (canManage) mutations.trackCopy.mutate(snippet)
     showActionToast({
       title: t("common:toast.copied"),
       description: `${fileBaseName(snippet.fileName || snippet.name)} · ${t(
@@ -66,8 +71,8 @@ export function useSnippetActions({
   }
 
   const duplicate = (snippet: ISnippet) => {
-    mutations.duplicate.mutate(snippet.id, {
-      onSuccess: ({ data }) =>
+    mutations.duplicate.mutate(snippet, {
+      onSuccess: (data) =>
         showActionToast({
           title: t("toast.duplicated"),
           description: data.name,
@@ -81,8 +86,8 @@ export function useSnippetActions({
   }
 
   const toggleFavorite = (snippet: ISnippet) => {
-    mutations.toggleFavorite.mutate(snippet.id, {
-      onSuccess: ({ data }) =>
+    mutations.toggleFavorite.mutate(snippet, {
+      onSuccess: (data) =>
         showActionToast({
           title: data.isFavorite
             ? t("toast.favoriteAdded")
@@ -123,6 +128,7 @@ export function useSnippetActions({
   }
 
   const actions: ISnippetActions = {
+    canManage,
     view: (snippet) => navigate(PATHS.SNIPPET_DETAIL(snippet.id)),
     edit: (snippet) => navigate(PATHS.SNIPPET_EDIT(snippet.id)),
     duplicate,

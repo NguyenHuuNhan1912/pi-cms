@@ -19,6 +19,7 @@ import {
   NAV_GROUPS,
   type INavItem,
 } from "~/helpers/layout.helper"
+import { usePermission } from "~/hooks/use-permission"
 import { MOCK_WORKSPACE } from "~/shared/constants/mock-common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 
@@ -43,6 +44,7 @@ interface INavEntryProps {
 function NavEntry({ item, collapsed, onNavigate }: INavEntryProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const { canManage } = usePermission()
   const [open, setOpen] = useState(true)
   const label = t(`nav.${item.key}`)
   const Icon = item.icon
@@ -121,35 +123,37 @@ function NavEntry({ item, collapsed, onNavigate }: INavEntryProps) {
       </div>
       {open && (
         <div className="ms-[21px] mt-0.5 mb-1 flex flex-col gap-0.5 border-s border-border ps-2.5">
-          {item.children.map((child) => (
-            <NavLink
-              key={child.key}
-              to={child.to}
-              end={child.end}
-              onClick={onNavigate}
-              className={({ isActive: childActive }) =>
-                cn(
-                  "flex h-[34px] items-center gap-2.5 rounded-sm px-2.5 text-body-sm hover:bg-accent",
-                  childActive
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
-                )
-              }
-            >
-              {({ isActive: childActive }) => (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      childActive ? "bg-brand" : "bg-input"
-                    )}
-                  />
-                  {t(`nav.${child.key}`)}
-                </>
-              )}
-            </NavLink>
-          ))}
+          {item.children
+            .filter((child) => canManage || !child.adminOnly)
+            .map((child) => (
+              <NavLink
+                key={child.key}
+                to={child.to}
+                end={child.end}
+                onClick={onNavigate}
+                className={({ isActive: childActive }) =>
+                  cn(
+                    "flex h-[34px] items-center gap-2.5 rounded-sm px-2.5 text-body-sm hover:bg-accent",
+                    childActive
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground"
+                  )
+                }
+              >
+                {({ isActive: childActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-1.5 shrink-0 rounded-full",
+                        childActive ? "bg-brand" : "bg-input"
+                      )}
+                    />
+                    {t(`nav.${child.key}`)}
+                  </>
+                )}
+              </NavLink>
+            ))}
         </div>
       )}
     </div>

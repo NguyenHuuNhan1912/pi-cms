@@ -86,5 +86,6 @@
     "created": "Draft created",
     "updated": "Article updated",
     "deleted": "Article deleted"
-  }
+  },
+  "filtersLabel": "Filter tips"
 }

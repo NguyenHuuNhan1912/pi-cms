@@ -7,10 +7,11 @@ import {
   EyeIcon,
   FileQuestionIcon,
   FolderIcon,
+  LayersIcon,
   Loader2Icon,
   PencilIcon,
 } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Controller,
   useForm,
@@ -22,6 +23,7 @@ import { Link, useBlocker, useNavigate, useParams } from "react-router"
 import { toast } from "~/lib/toast"
 
 import { EmptyState } from "~/components/common/empty-state"
+import { RequireAdmin } from "~/components/common/require-admin"
 import { PageHeader } from "~/components/common/page-header"
 import {
   AlertDialog,
@@ -45,6 +47,7 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import { Textarea } from "~/components/ui/textarea"
+import { collectionHelper, NO_COLLECTION } from "~/helpers/collection.helper"
 import { commonHelper } from "~/helpers/common.helper"
 import { dateHelper } from "~/helpers/date.helper"
 import {
@@ -57,11 +60,12 @@ import {
   useSnippetDetail,
   useSnippetMutations,
 } from "~/hooks/apis/use-snippet-api"
+import { useProfile } from "~/hooks/apis/use-auth-api"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { useDebounceValue } from "~/hooks/use-debounce-value"
+import { useSnippetAuthor } from "~/hooks/use-snippet-author"
 import { SnippetService } from "~/services/snippet.service"
 import { CODE_LANGUAGE_META } from "~/shared/constants/common.constant"
-import { MOCK_CURRENT_USER } from "~/shared/constants/mock-common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 import { ECodeLanguage } from "~/shared/enums/common.enum"
 import { EFormMode } from "~/shared/enums/form.enum"
@@ -70,19 +74,17 @@ import { useBreadcrumb } from "~/stores/breadcrumb.store"
 
 import { showActionToast } from "../components/action-toast"
 import { SectionCard } from "../components/section-card"
-import { defaultFileName, languageFromFileName } from "../utils"
+import {
+  defaultFileName,
+  defaultUsageFileName,
+  usageLanguageOf,
+} from "../utils"
 import { CodeEditor } from "./components/code-editor"
 import { FormField } from "./components/form-field"
 import { PublishingCard } from "./components/publishing-card"
 import { SnippetPreview } from "./components/snippet-preview"
 import { TagsInput } from "./components/tags-input"
-import { VisibilityOptions } from "./components/visibility-options"
-import {
-  defaultUsageFileName,
-  snippetDraft,
-  toFormValues,
-  toPayload,
-} from "./form.helper"
+import { snippetDraft, toFormValues, toPayload } from "./form.helper"
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const LANGUAGES = Object.values(ECodeLanguage)
@@ -94,11 +96,26 @@ const FIELD_ORDER: (keyof TSnippetFormValues)[] = [
   "description",
   "code",
   "language",
+  "collectionId",
   "categoryId",
   "tags",
 ]
 
+/** `fields.*` label keys that differ from the form field name. */
+const FIELD_LABEL_KEY: Partial<Record<keyof TSnippetFormValues, string>> = {
+  collectionId: "collection",
+  categoryId: "category",
+}
+
 export default function UpsertSnippetPage() {
+  return (
+    <RequireAdmin permission="snippets:write" fallback={<FormSkeleton />}>
+      <UpsertSnippetContent />
+    </RequireAdmin>
+  )
+}
+
+function UpsertSnippetContent() {
   const { t } = useTranslation("snippets")
   const { id } = useParams()
   const mode = id ? EFormMode.Edit : EFormMode.Create
@@ -137,15 +154,30 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
   const { t, i18n } = useTranslation("snippets")
   const lang = i18n.resolvedLanguage ?? "en"
   const navigate = useNavigate()
-  const { categories, getUser } = useLookups()
+  const { categories, collections, getCategory } = useLookups()
+  const { data: profile } = useProfile()
+  const getAuthor = useSnippetAuthor()
   const { create, update } = useSnippetMutations()
   const isEdit = mode === EFormMode.Edit
+  /** Collection select value to start with for a category (its first one). */
+  const collectionOf = (categoryId: string) =>
+    collectionHelper.formValueOf(getCategory(categoryId))
 
   // Create: pick up the autosaved draft once
   const [initialDraft] = useState(() => (isEdit ? null : snippetDraft.read()))
-  const defaultValues = useMemo(
-    () => initialDraft?.values ?? toFormValues(snippet),
-    [initialDraft, snippet]
+  // Read once: `useForm` only takes its default values on mount
+  const [defaultValues] = useState<TSnippetFormValues>(() =>
+    initialDraft
+      ? {
+          ...initialDraft.values,
+          // Drafts saved before the collection select existed
+          collectionId:
+            initialDraft.values.collectionId ??
+            collectionOf(initialDraft.values.categoryId),
+          // ...or the code theme field
+          theme: initialDraft.values.theme ?? toFormValues().theme,
+        }
+      : toFormValues(snippet, snippet && collectionOf(snippet.categoryId))
   )
 
   const form = useForm<TSnippetFormValues>({
@@ -232,13 +264,6 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
     }
   }, [values.name, values.language, setValue, isSubmitted])
 
-  // Usage file name follows the language while it is still `example.*`
-  useEffect(() => {
-    if (/^example\.\w+$/.test(getValues("usageFileName"))) {
-      setValue("usageFileName", defaultUsageFileName(values.language))
-    }
-  }, [values.language, getValues, setValue])
-
   // ── Live slug availability ──
   const debouncedSlug = useDebounceValue(values.slug.trim(), 300)
   const slugToCheck = SLUG_PATTERN.test(debouncedSlug) ? debouncedSlug : ""
@@ -286,7 +311,7 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
 
   // ── Submit ──
   const fieldLabel = (field: keyof TSnippetFormValues) =>
-    t(`fields.${field === "categoryId" ? "category" : field}`).toLowerCase()
+    t(`fields.${FIELD_LABEL_KEY[field] ?? field}`).toLowerCase()
 
   const onInvalid = (fieldErrors: FieldErrors<TSnippetFormValues>) => {
     const first = FIELD_ORDER.find((field) => fieldErrors[field])
@@ -297,16 +322,16 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
     form.handleSubmit(async (formValues) => {
       // Re-check the slug: someone may have taken it meanwhile
       const check = await SnippetService.CheckSlug(formValues.slug, snippet?.id)
-      if (!check.data.available) {
+      if (!check.available) {
         await slugCheck.refetch()
         form.setFocus("slug")
         return
       }
-      const payload = toPayload(formValues, snippet)
+      const payload = toPayload(formValues)
       try {
         const saved = snippet
-          ? (await update.mutateAsync({ id: snippet.id, payload })).data
-          : (await create.mutateAsync(payload)).data
+          ? await update.mutateAsync({ id: snippet.id, payload })
+          : await create.mutateAsync(payload)
         snippetDraft.clear()
         allowLeave.current = true
         showActionToast({
@@ -318,7 +343,7 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
         } else if (!snippet) {
           navigate(PATHS.SNIPPET_EDIT(saved.id), { replace: true })
         } else {
-          form.reset(toFormValues(saved))
+          form.reset(toFormValues(saved, collectionOf(saved.categoryId)))
           allowLeave.current = false
         }
       } catch {
@@ -338,7 +363,8 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
         : t("form.fixFields"),
   }
 
-  const author = snippet ? getUser(snippet.authorId) : MOCK_CURRENT_USER
+  // A new snippet is created by the signed-in user
+  const author = getAuthor(snippet ? snippet.createdBy : profile?.id)
   const lastSaved = snippet
     ? dateHelper.formatRelative(snippet.updatedAt, lang)
     : draftSavedAt
@@ -362,10 +388,29 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
     value: category.id,
     label: category.name,
   }))
-  const usageLanguage = languageFromFileName(
-    values.usageFileName,
-    values.language
+  // Collection → category → snippet: the category select lists only the
+  // categories of the picked collection
+  const hasUnassigned = categories.some(
+    (category) => category.collectionIds.length === 0
   )
+  const collectionItems = [
+    ...collections.map((collection) => ({
+      value: collection.id,
+      label: collection.name,
+    })),
+    ...(hasUnassigned || values.collectionId === NO_COLLECTION
+      ? [{ value: NO_COLLECTION, label: t("form.noCollection") }]
+      : []),
+  ]
+  const collectionCategories = collectionHelper.categoriesIn(
+    categories,
+    values.collectionId
+  )
+  const categoryPlaceholder = !values.collectionId
+    ? t("form.categoryPickCollectionFirst")
+    : collectionCategories.length === 0
+      ? t("form.collectionEmpty")
+      : t("form.categoryPlaceholder")
   const cancelTo = snippet ? PATHS.SNIPPET_DETAIL(snippet.id) : PATHS.SNIPPETS
 
   return (
@@ -549,6 +594,10 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                           setValue("fileName", value, { shouldDirty: true })
                         }}
                         fileNameLabel={t("fields.fileName")}
+                        theme={values.theme}
+                        onThemeChange={(theme) =>
+                          setValue("theme", theme, { shouldDirty: true })
+                        }
                         fileNamePlaceholder={defaultFileName(
                           "snippet",
                           values.language
@@ -611,15 +660,13 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                         value={field.value}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        language={usageLanguage}
-                        fileName={values.usageFileName}
-                        onFileNameChange={(value) =>
-                          setValue("usageFileName", value, {
-                            shouldDirty: true,
-                          })
-                        }
+                        language={usageLanguageOf(values.language)}
+                        fileName={defaultUsageFileName(values.language)}
                         fileNameLabel={t("fields.usageFileName")}
-                        fileNamePlaceholder="example.tsx"
+                        theme={values.theme}
+                        onThemeChange={(theme) =>
+                          setValue("theme", theme, { shouldDirty: true })
+                        }
                         placeholder={t("form.usagePlaceholder")}
                         minLines={3}
                       />
@@ -695,6 +742,62 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
               </FormField>
 
               <FormField
+                htmlFor="snippet-collection"
+                label={t("fields.collection")}
+                required
+                error={errors.collectionId?.message}
+              >
+                <Controller
+                  control={control}
+                  name="collectionId"
+                  render={({ field, fieldState }) => (
+                    <Select
+                      items={collectionItems}
+                      value={field.value || null}
+                      onValueChange={(value) => {
+                        const next = (value as string | null) ?? ""
+                        field.onChange(next)
+                        field.onBlur()
+                        // The category must be listed in the new collection
+                        const category = getCategory(getValues("categoryId"))
+                        if (
+                          category &&
+                          !collectionHelper.isIn(category, next)
+                        ) {
+                          setValue("categoryId", "", {
+                            shouldDirty: true,
+                            shouldValidate: isSubmitted,
+                          })
+                        }
+                      }}
+                    >
+                      <SelectTrigger
+                        id="snippet-collection"
+                        ref={field.ref}
+                        aria-invalid={Boolean(fieldState.error) || undefined}
+                        className="w-full gap-2"
+                      >
+                        <LayersIcon
+                          className="text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <SelectValue
+                          placeholder={t("form.collectionPlaceholder")}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {collectionItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormField>
+
+              <FormField
                 htmlFor="snippet-category"
                 label={t("fields.category")}
                 required
@@ -707,6 +810,7 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                     <Select
                       items={categoryItems}
                       value={field.value || null}
+                      disabled={collectionCategories.length === 0}
                       onValueChange={(value) => {
                         field.onChange(value ?? "")
                         field.onBlur()
@@ -722,12 +826,10 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                           className="text-muted-foreground"
                           aria-hidden="true"
                         />
-                        <SelectValue
-                          placeholder={t("form.categoryPlaceholder")}
-                        />
+                        <SelectValue placeholder={categoryPlaceholder} />
                       </SelectTrigger>
                       <SelectContent>
-                        {categories.map((category) => (
+                        {collectionCategories.map((category) => (
                           <SelectItem key={category.id} value={category.id}>
                             <span
                               aria-hidden="true"
@@ -767,41 +869,13 @@ function SnippetForm({ mode, snippet }: ISnippetFormProps) {
                   )}
                 />
               </FormField>
-
-              <div className="flex flex-col gap-2">
-                <span
-                  id="snippet-visibility-label"
-                  className="text-sm leading-5 font-medium"
-                >
-                  {t("fields.visibility")}
-                </span>
-                <Controller
-                  control={control}
-                  name="visibility"
-                  render={({ field }) => (
-                    <VisibilityOptions
-                      labelId="snippet-visibility-label"
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </div>
             </div>
           </SectionCard>
 
-          <Controller
-            control={control}
-            name="status"
-            render={({ field }) => (
-              <PublishingCard
-                status={field.value}
-                onStatusChange={field.onChange}
-                lastSaved={lastSaved}
-                author={author}
-                issues={issues}
-              />
-            )}
+          <PublishingCard
+            lastSaved={lastSaved}
+            author={author}
+            issues={issues}
           />
         </aside>
       </div>

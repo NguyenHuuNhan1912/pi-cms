@@ -6,7 +6,6 @@ import {
   CheckIcon,
   CodeIcon,
   CopyIcon,
-  GitPullRequestIcon,
   HistoryIcon,
   PencilIcon,
   StarIcon,
@@ -18,7 +17,6 @@ import { Link } from "react-router"
 import {
   CategoryBadge,
   LanguageBadge,
-  StatusBadge,
   TagChip,
 } from "~/components/common/resource-badges"
 import { UserAvatar } from "~/components/common/user-avatar"
@@ -27,6 +25,7 @@ import { commonHelper } from "~/helpers/common.helper"
 import { dateHelper } from "~/helpers/date.helper"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { useCopy } from "~/hooks/use-copy"
+import { useSnippetAuthor } from "~/hooks/use-snippet-author"
 import { SUPPORTED_LANGUAGES } from "~/shared/constants/common.constant"
 import { PATHS } from "~/shared/constants/routes.constant"
 import type { ISnippet } from "~/shared/models/snippet.model"
@@ -51,11 +50,11 @@ export function SnippetDetailHeader({
   const lang = i18n.resolvedLanguage ?? "en"
   const locale =
     SUPPORTED_LANGUAGES.find((item) => item.code === lang)?.locale ?? "en-US"
-  const { getCategory, getUser } = useLookups()
+  const { getCategory } = useLookups()
   const { copied, copy } = useCopy()
   const category = getCategory(snippet.categoryId)
-  const author = getUser(snippet.authorId)
-  const TitleIcon = snippet.categoryId === "c-hooks" ? AnchorIcon : CodeIcon
+  const author = useSnippetAuthor()(snippet.createdBy)
+  const TitleIcon = category?.slug.includes("hook") ? AnchorIcon : CodeIcon
 
   const handleCopy = async () => {
     if (await copy(snippet.code)) onCopied()
@@ -81,7 +80,6 @@ export function SnippetDetailHeader({
               <h1 className="font-mono text-[28px] leading-9 font-semibold tracking-[-0.02em] break-all max-sm:text-[24px] max-sm:leading-8">
                 {snippet.name}
               </h1>
-              <StatusBadge status={snippet.status} />
             </div>
             <p className="mt-1.5 max-w-[640px] text-body text-muted-foreground">
               {snippet.description}
@@ -99,30 +97,36 @@ export function SnippetDetailHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            aria-pressed={snippet.isFavorite}
-            disabled={favoritePending}
-            onClick={() => actions.toggleFavorite(snippet)}
-            className="px-3.5"
-          >
-            <StarIcon
-              aria-hidden="true"
-              className={cn(
-                snippet.isFavorite
-                  ? "fill-current text-warning-solid"
-                  : "text-muted-foreground"
-              )}
-            />
-            {snippet.isFavorite ? t("detail.favorited") : t("detail.favorite")}
-          </Button>
-          <Link
-            to={PATHS.SNIPPET_EDIT(snippet.id)}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <PencilIcon aria-hidden="true" />
-            {t("common:actions.edit")}
-          </Link>
+          {actions.canManage && (
+            <>
+              <Button
+                variant="outline"
+                aria-pressed={snippet.isFavorite}
+                disabled={favoritePending}
+                onClick={() => actions.toggleFavorite(snippet)}
+                className="px-3.5"
+              >
+                <StarIcon
+                  aria-hidden="true"
+                  className={cn(
+                    snippet.isFavorite
+                      ? "fill-current text-warning-solid"
+                      : "text-muted-foreground"
+                  )}
+                />
+                {snippet.isFavorite
+                  ? t("detail.favorited")
+                  : t("detail.favorite")}
+              </Button>
+              <Link
+                to={PATHS.SNIPPET_EDIT(snippet.id)}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <PencilIcon aria-hidden="true" />
+                {t("common:actions.edit")}
+              </Link>
+            </>
+          )}
           <Button onClick={handleCopy} className="min-w-[124px]">
             {copied ? (
               <CheckIcon aria-hidden="true" />
@@ -167,7 +171,6 @@ export function SnippetDetailHeader({
             formatted: commonHelper.formatNumber(snippet.copies, locale),
           })}
         </MetaItem>
-        <MetaItem icon={GitPullRequestIcon}>v{snippet.version}</MetaItem>
       </div>
     </div>
   )

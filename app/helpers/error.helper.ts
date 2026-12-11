@@ -14,7 +14,16 @@ const errorHelper = {
       EErrorCode.EmailNotConfirmed,
       EErrorCode.UserBanned,
       EErrorCode.RateLimit,
+      EErrorCode.NoRows,
+      EErrorCode.UniqueViolation,
+      EErrorCode.ForeignKeyViolation,
+      EErrorCode.NotNullViolation,
     ]
+  },
+  /** `code` of a rejected API call (the camelCased error body). */
+  getCode: (error: unknown): string | undefined => {
+    const code = (error as { code?: unknown } | null | undefined)?.code
+    return code === undefined || code === null ? undefined : String(code)
   },
   getDefaultErrorMessage(code: number = 500): string {
     const errorKeys: Record<number, string> = {

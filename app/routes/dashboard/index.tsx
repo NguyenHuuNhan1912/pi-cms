@@ -7,6 +7,7 @@ import { toast } from "~/lib/toast"
 import { PageHeader } from "~/components/common/page-header"
 import { Button, buttonVariants } from "~/components/ui/button"
 import { useDashboardOverview } from "~/hooks/apis/use-dashboard-api"
+import { usePermission } from "~/hooks/use-permission"
 import { MostUsedSnippets } from "~/routes/dashboard/components/most-used-snippets"
 import { QuickActions } from "~/routes/dashboard/components/quick-actions"
 import { RecentActivity } from "~/routes/dashboard/components/recent-activity"
@@ -18,6 +19,7 @@ export default function DashboardPage() {
   const { t } = useTranslation("dashboard")
   const { data, isLoading } = useDashboardOverview()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { canManage } = usePermission()
 
   // TODO(assumption): import is accepted client-side only until an import endpoint exists.
   const onImport = (event: ChangeEvent<HTMLInputElement>) => {
@@ -32,29 +34,31 @@ export default function DashboardPage() {
         title={t("title")}
         description={t("description", { count: data?.weeklyChanges ?? 0 })}
         actions={
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={onImport}
-            />
-            <Button
-              variant="outline"
-              title={t("importHint")}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <UploadIcon aria-hidden="true" />
-              {t("actions.import")}
-            </Button>
-            <Link to={PATHS.SNIPPET_CREATE} className={buttonVariants()}>
-              <PlusIcon aria-hidden="true" />
-              {t("newResource")}
-            </Link>
-          </>
+          canManage && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={onImport}
+              />
+              <Button
+                variant="outline"
+                title={t("importHint")}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <UploadIcon aria-hidden="true" />
+                {t("actions.import")}
+              </Button>
+              <Link to={PATHS.SNIPPET_CREATE} className={buttonVariants()}>
+                <PlusIcon aria-hidden="true" />
+                {t("newResource")}
+              </Link>
+            </>
+          )
         }
       />
 
@@ -67,9 +71,12 @@ export default function DashboardPage() {
             isLoading={isLoading}
           />
         </div>
-        <div className="flex min-w-0 shrink grow basis-[340px] flex-col gap-6">
-          <QuickActions />
-        </div>
+        {/* Every quick action creates something: admins only */}
+        {canManage && (
+          <div className="flex min-w-0 shrink grow basis-[340px] flex-col gap-6">
+            <QuickActions />
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] items-start gap-6">

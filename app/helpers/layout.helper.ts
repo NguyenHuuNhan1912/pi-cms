@@ -24,6 +24,8 @@ export interface INavChild {
   to: string
   /** Match the path exactly (no nested routes). */
   end?: boolean
+  /** Create / edit pages: hidden from read-only users. */
+  adminOnly?: boolean
 }
 
 export interface INavItem {
@@ -67,7 +69,7 @@ export const NAV_GROUPS: INavGroup[] = [
         children: [
           { key: "allSnippets", to: PATHS.SNIPPETS, end: true },
           { key: "favorites", to: PATHS.SNIPPET_FAVORITES },
-          { key: "createNew", to: PATHS.SNIPPET_CREATE },
+          { key: "createNew", to: PATHS.SNIPPET_CREATE, adminOnly: true },
         ],
       },
       { key: "components", to: PATHS.COMPONENTS, icon: BoxIcon, count: 64 },

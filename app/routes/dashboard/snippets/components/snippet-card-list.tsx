@@ -16,7 +16,8 @@ import {
   handleSnippetShortcut,
   SnippetActionsMenu,
 } from "./snippet-actions-menu"
-import { FavoriteToggle, isRowClick } from "./snippet-table"
+import { isRowClick } from "~/components/customs/table-custom"
+import { FavoriteToggle } from "./favorite-toggle"
 import type { ISnippetActions } from "./use-snippet-actions"
 
 interface ISnippetCardListProps {
@@ -78,6 +79,7 @@ export function SnippetCardList({
                   <FavoriteToggle
                     snippet={snippet}
                     onToggle={() => actions.toggleFavorite(snippet)}
+                    readOnly={!actions.canManage}
                   />
                 )}
               </span>

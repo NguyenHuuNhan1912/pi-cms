@@ -107,7 +107,69 @@ const PI_DARK_THEME: ThemeRegistration = {
   ],
 }
 
-export const CODE_THEME = PI_DARK_THEME.name as string
+/** The app's own theme (`PI_DARK_THEME.name`), the default. */
+export const CODE_THEME = "pi-dark"
+
+type TThemeModule = Promise<{ default: ThemeRegistration }>
+
+/**
+ * Code themes users can pick (dark only: the code header and gutter are
+ * styled for a dark surface). Bundled shiki themes load on first use.
+ */
+const THEME_LOADERS = {
+  dracula: () => import("shiki/themes/dracula.mjs"),
+  "one-dark-pro": () => import("shiki/themes/one-dark-pro.mjs"),
+  "tokyo-night": () => import("shiki/themes/tokyo-night.mjs"),
+  "github-dark": () => import("shiki/themes/github-dark.mjs"),
+  "github-dark-dimmed": () => import("shiki/themes/github-dark-dimmed.mjs"),
+  monokai: () => import("shiki/themes/monokai.mjs"),
+  nord: () => import("shiki/themes/nord.mjs"),
+  "night-owl": () => import("shiki/themes/night-owl.mjs"),
+  "catppuccin-mocha": () => import("shiki/themes/catppuccin-mocha.mjs"),
+  "material-theme-ocean": () => import("shiki/themes/material-theme-ocean.mjs"),
+  "material-theme-palenight": () =>
+    import("shiki/themes/material-theme-palenight.mjs"),
+  "ayu-dark": () => import("shiki/themes/ayu-dark.mjs"),
+  "synthwave-84": () => import("shiki/themes/synthwave-84.mjs"),
+  "vitesse-dark": () => import("shiki/themes/vitesse-dark.mjs"),
+  "rose-pine": () => import("shiki/themes/rose-pine.mjs"),
+  "kanagawa-wave": () => import("shiki/themes/kanagawa-wave.mjs"),
+  "everforest-dark": () => import("shiki/themes/everforest-dark.mjs"),
+  "gruvbox-dark-medium": () => import("shiki/themes/gruvbox-dark-medium.mjs"),
+  "solarized-dark": () => import("shiki/themes/solarized-dark.mjs"),
+  poimandres: () => import("shiki/themes/poimandres.mjs"),
+} satisfies Record<string, () => TThemeModule>
+
+export type TCodeTheme = typeof CODE_THEME | keyof typeof THEME_LOADERS
+
+/** Picker options, the app's own theme first. */
+export const CODE_THEMES: { id: TCodeTheme; label: string }[] = [
+  { id: CODE_THEME, label: "PI Dark" },
+  { id: "dracula", label: "Dracula" },
+  { id: "one-dark-pro", label: "Atom One Dark" },
+  { id: "tokyo-night", label: "Tokyo Night" },
+  { id: "github-dark", label: "GitHub Dark" },
+  { id: "github-dark-dimmed", label: "GitHub Dark Dimmed" },
+  { id: "monokai", label: "Monokai" },
+  { id: "nord", label: "Nord" },
+  { id: "night-owl", label: "Night Owl" },
+  { id: "catppuccin-mocha", label: "Catppuccin Mocha" },
+  { id: "material-theme-ocean", label: "Material Ocean" },
+  { id: "material-theme-palenight", label: "Material Palenight" },
+  { id: "ayu-dark", label: "Ayu Dark" },
+  { id: "synthwave-84", label: "SynthWave '84" },
+  { id: "vitesse-dark", label: "Vitesse Dark" },
+  { id: "rose-pine", label: "Rosé Pine" },
+  { id: "kanagawa-wave", label: "Kanagawa Wave" },
+  { id: "everforest-dark", label: "Everforest Dark" },
+  { id: "gruvbox-dark-medium", label: "Gruvbox Dark" },
+  { id: "solarized-dark", label: "Solarized Dark" },
+  { id: "poimandres", label: "Poimandres" },
+]
+
+/** A code theme id this version knows (saved values may be older). */
+export const isCodeTheme = (value: string): value is TCodeTheme =>
+  value === CODE_THEME || value in THEME_LOADERS
 
 let highlighterPromise: Promise<HighlighterCore> | null = null
 
@@ -131,4 +193,44 @@ export function getHighlighter() {
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })
   return highlighterPromise
+}
+
+/** Less common grammars (several are large): loaded the first time they show. */
+const EXTRA_LANG_LOADERS: Record<string, () => Promise<unknown>> = {
+  scss: () => import("shiki/langs/scss.mjs"),
+  go: () => import("shiki/langs/go.mjs"),
+  java: () => import("shiki/langs/java.mjs"),
+  php: () => import("shiki/langs/php.mjs"),
+  c: () => import("shiki/langs/c.mjs"),
+  cpp: () => import("shiki/langs/cpp.mjs"),
+  csharp: () => import("shiki/langs/csharp.mjs"),
+  rust: () => import("shiki/langs/rust.mjs"),
+  kotlin: () => import("shiki/langs/kotlin.mjs"),
+  swift: () => import("shiki/langs/swift.mjs"),
+  dart: () => import("shiki/langs/dart.mjs"),
+}
+
+/**
+ * The highlighter with `theme` (and the `lang` grammar, when it is one of
+ * the lazy ones) loaded. An unknown theme id, e.g. one saved by an older
+ * version, falls back to the app theme.
+ */
+export async function getThemedHighlighter(theme: string, lang?: string) {
+  const highlighter = await getHighlighter()
+  const id = isCodeTheme(theme) ? theme : CODE_THEME
+  const loadLang =
+    lang && !highlighter.getLoadedLanguages().includes(lang)
+      ? EXTRA_LANG_LOADERS[lang]
+      : undefined
+  await Promise.all([
+    id !== CODE_THEME && !highlighter.getLoadedThemes().includes(id)
+      ? highlighter.loadTheme(THEME_LOADERS[id]())
+      : undefined,
+    loadLang
+      ? highlighter.loadLanguage(
+          loadLang() as Parameters<HighlighterCore["loadLanguage"]>[0]
+        )
+      : undefined,
+  ])
+  return { highlighter, theme: id }
 }

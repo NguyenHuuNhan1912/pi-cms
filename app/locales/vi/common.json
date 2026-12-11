@@ -55,7 +55,9 @@
     "keyboardShortcuts": "Phím tắt",
     "myFavorites": "Mục yêu thích",
     "logout": "Đăng xuất",
-    "profileUnavailable": "Không tải được thông tin tài khoản"
+    "profileUnavailable": "Không tải được thông tin tài khoản",
+    "logoutConfirmTitle": "Đăng xuất khỏi PI-CMS?",
+    "logoutConfirmDescription": "Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng."
   },
   "notifications": {
     "commented": "<b>{{name}}</b> đã bình luận về <b>{{target}}</b>",
@@ -86,6 +88,7 @@
     "copy": "Sao chép",
     "copied": "Đã chép!",
     "copyCode": "Sao chép code",
+    "format": "Định dạng",
     "copyLink": "Sao chép liên kết",
     "export": "Xuất",
     "import": "Nhập",
@@ -99,13 +102,16 @@
     "remove": "Gỡ bỏ",
     "upload": "Tải lên",
     "preview": "Xem trước",
-    "dismiss": "Bỏ qua"
+    "dismiss": "Bỏ qua",
+    "ok": "OK"
   },
   "toast": {
     "copied": "Đã sao chép vào clipboard",
     "saved": "Đã lưu thay đổi",
     "deleted": "Đã xoá",
-    "linkCopied": "Đã sao chép liên kết"
+    "linkCopied": "Đã sao chép liên kết",
+    "copyFailed": "Không sao chép được. Vui lòng thử lại.",
+    "loggedOut": "Đã đăng xuất"
   },
   "table": {
     "selected": "Đã chọn {{selected}}/{{total}}",
@@ -120,6 +126,14 @@
     "goToPage": "Đến trang {{page}}",
     "selectAll": "Chọn tất cả",
     "selectRow": "Chọn dòng"
+  },
+  "codeTheme": {
+    "label": "Theme màu code"
+  },
+  "codeFormat": {
+    "hint": "Định dạng code bằng Prettier (Shift+Alt+F)",
+    "failed": "Không định dạng được: code có lỗi cú pháp.",
+    "failedAt": "Không định dạng được: code có lỗi cú pháp ở dòng {{line}}."
   },
   "time": {
     "minutesAgo": "{{count}} phút trước",
@@ -199,5 +213,11 @@
   "loading": {
     "processing": "Đang xử lý…",
     "page": "Đang tải trang…"
+  },
+  "empty": {
+    "noData": "Chưa có dữ liệu."
+  },
+  "filters": {
+    "label": "Bộ lọc"
   }
 }
