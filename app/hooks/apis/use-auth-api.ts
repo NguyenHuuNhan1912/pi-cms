@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
 
 import useMutationApi from "~/hooks/use-mutation-api"
@@ -8,6 +9,7 @@ import { createDetailApiHook } from "~/hooks/use-query-api"
 import cookieHelper from "~/helpers/cookie.helper"
 import { oauthHelper } from "~/helpers/oauth.helper"
 import { profileHelper } from "~/helpers/profile.helper"
+import { toast } from "~/lib/toast"
 import { AuthService } from "~/services/auth.service"
 import type { TOAuthProvider } from "~/shared/constants/api.constant"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
@@ -109,10 +111,14 @@ export function useOAuthLogin() {
   return mutation
 }
 
-/** Revokes the session, clears cookies and cache, then goes to the login page. */
+/**
+ * Revokes the session, clears cookies and cache, then goes to the login page.
+ * The local session ends even if the server call fails.
+ */
 export function useLogout() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return useMutationApi({
     mutationFn: () => AuthService.Logout(),
@@ -120,6 +126,7 @@ export function useLogout() {
       cookieHelper.clearSession()
       queryClient.clear()
       navigate(PATHS.LOGIN, { replace: true })
+      toast.success(t("toast.loggedOut"))
     },
   })
 }

@@ -1,38 +1,71 @@
 import { cn } from "~/lib/utils"
-import { useEffect, useState, type ReactNode, type Ref } from "react"
-import type { ThemedToken } from "shiki/core"
+import { Loader2Icon, WandSparklesIcon } from "lucide-react"
+import { useRef, useState, type ReactNode, type Ref } from "react"
+import { useTranslation } from "react-i18next"
 
+import { CodeThemeSelect } from "~/components/common/code-theme-select"
 import { CopyButton } from "~/components/common/copy-button"
 import { LanguageBadge } from "~/components/common/resource-badges"
-import { CODE_THEME, getHighlighter } from "~/lib/shiki"
-import { CODE_LANGUAGE_META } from "~/shared/constants/common.constant"
+import { Button } from "~/components/ui/button"
+import { useCodeTokens } from "~/hooks/use-code-tokens"
+import { codeFormatter } from "~/lib/prettier"
+import type { TCodeTheme } from "~/lib/shiki"
+import { toast } from "~/lib/toast"
 import type { ECodeLanguage } from "~/shared/enums/common.enum"
 import { useUiStore } from "~/stores/ui.store"
 
-/** Shiki tokens for the editor's highlight layer (`null` while loading). */
-function useTokens(code: string, language: ECodeLanguage) {
-  const [tokens, setTokens] = useState<ThemedToken[][] | null>(null)
-  useEffect(() => {
-    let active = true
-    getHighlighter()
-      .then((highlighter) => {
-        if (!active) return
-        const lang = CODE_LANGUAGE_META[language].shiki
-        setTokens(
-          highlighter.codeToTokens(code, {
-            lang: highlighter.getLoadedLanguages().includes(lang)
-              ? lang
-              : "text",
-            theme: CODE_THEME,
-          }).tokens
-        )
-      })
-      .catch(() => active && setTokens(null))
-    return () => {
-      active = false
+/**
+ * Replaces the whole textarea text as if typed, so Ctrl+Z restores the
+ * code from before formatting. Falls back to `onChange` (no undo step).
+ */
+function replaceText(
+  textarea: HTMLTextAreaElement | null,
+  text: string,
+  onChange: (value: string) => void
+) {
+  if (textarea) {
+    textarea.focus()
+    textarea.select()
+    // Deprecated but still the only way to keep the native undo stack
+    if (document.execCommand("insertText", false, text)) {
+      textarea.setSelectionRange(0, 0)
+      return
     }
-  }, [code, language])
-  return tokens
+  }
+  onChange(text)
+}
+
+/** Prettier "Format" action of the editor (Shift+Alt+F in the textarea). */
+function useFormatCode(
+  value: string,
+  language: ECodeLanguage,
+  onChange: (value: string) => void,
+  textarea: () => HTMLTextAreaElement | null
+) {
+  const { t } = useTranslation()
+  const [formatting, setFormatting] = useState(false)
+
+  const formatCode = async () => {
+    if (formatting || !value.trim()) return
+    setFormatting(true)
+    try {
+      const formatted = await codeFormatter.format(value, language)
+      if (formatted !== value) replaceText(textarea(), formatted, onChange)
+    } catch (error) {
+      const line = codeFormatter.errorLine(error)
+      toast.error(
+        line ? t("codeFormat.failedAt", { line }) : t("codeFormat.failed")
+      )
+    } finally {
+      setFormatting(false)
+    }
+  }
+
+  return {
+    canFormat: codeFormatter.canFormat(language),
+    formatting,
+    formatCode,
+  }
 }
 
 interface ICodeEditorProps {
@@ -45,6 +78,10 @@ interface ICodeEditorProps {
   onFileNameChange?: (value: string) => void
   fileNameLabel: string
   fileNamePlaceholder?: string
+  /** Code theme of this editor (e.g. the snippet's); the user's setting when unset. */
+  theme?: TCodeTheme
+  /** With `theme`: the header picker changes it instead of the setting. */
+  onThemeChange?: (value: TCodeTheme) => void
   /** Header controls before the copy button (e.g. a language select). */
   actions?: ReactNode
   placeholder?: string
@@ -69,6 +106,8 @@ export function CodeEditor({
   onFileNameChange,
   fileNameLabel,
   fileNamePlaceholder,
+  theme,
+  onThemeChange,
   actions,
   placeholder,
   minLines = 6,
@@ -77,8 +116,19 @@ export function CodeEditor({
   textareaRef,
   ...props
 }: ICodeEditorProps) {
+  const { t } = useTranslation()
   const codeFontSize = useUiStore((state) => state.codeFontSize)
-  const tokens = useTokens(value, language)
+  const highlighted = useCodeTokens(value, language, theme)
+  const tokens = highlighted?.tokens
+  const surface = highlighted?.surface
+  // `textareaRef` belongs to the caller (react-hook-form); find ours from here
+  const rootRef = useRef<HTMLDivElement>(null)
+  const { canFormat, formatting, formatCode } = useFormatCode(
+    value,
+    language,
+    onChange,
+    () => rootRef.current?.querySelector("textarea") ?? null
+  )
   const lines = value.split("\n")
   const lineCount = Math.max(lines.length, minLines)
   const lineHeight = `${Math.round(codeFontSize * 1.7)}px`
@@ -103,15 +153,21 @@ export function CodeEditor({
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         "overflow-hidden rounded-lg border bg-code text-code-foreground transition-[box-shadow,border-color]",
         invalid
           ? "border-error-border ring-3 ring-error-bg"
           : "border-code-border focus-within:border-ring focus-within:ring-3 focus-within:ring-ring-soft"
       )}
+      // A picked theme brings its own background (border stays for focus)
+      style={surface?.body}
     >
       <div className="dark">
-        <div className="flex h-11 items-center justify-between gap-3 border-b border-grey-500/16 bg-code-head ps-4 pe-2">
+        <div
+          className="flex h-11 items-center justify-between gap-3 border-b border-grey-500/16 bg-code-head ps-4 pe-2"
+          style={surface?.head}
+        >
           <span className="flex min-w-0 flex-1 items-center gap-2 font-mono text-xs text-grey-400">
             <LanguageBadge
               language={language}
@@ -135,6 +191,26 @@ export function CodeEditor({
             {actions}
             {actions && (
               <span aria-hidden="true" className="h-4 w-px bg-grey-500/24" />
+            )}
+            <CodeThemeSelect value={theme} onChange={onThemeChange} />
+            {canFormat && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={!value.trim() || formatting}
+                onClick={formatCode}
+                title={t("codeFormat.hint")}
+                aria-keyshortcuts="Shift+Alt+F"
+                className="border-grey-500/24 bg-transparent text-grey-400 shadow-none hover:bg-grey-500/16 hover:text-grey-100"
+              >
+                {formatting ? (
+                  <Loader2Icon className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <WandSparklesIcon aria-hidden="true" />
+                )}
+                {t("actions.format")}
+              </Button>
             )}
             <CopyButton
               text={value}
@@ -179,6 +255,17 @@ export function CodeEditor({
                 onChange={(event) => onChange(event.target.value)}
                 onBlur={onBlur}
                 onKeyDown={(event) => {
+                  // Shift+Alt+F formats, as in VS Code (`code` ignores layout)
+                  if (
+                    canFormat &&
+                    event.shiftKey &&
+                    event.altKey &&
+                    event.code === "KeyF"
+                  ) {
+                    event.preventDefault()
+                    void formatCode()
+                    return
+                  }
                   // Tab indents with two spaces; Esc then Tab leaves the editor
                   if (event.key !== "Tab" || event.shiftKey) return
                   if (event.currentTarget.dataset.escaped === "true") return

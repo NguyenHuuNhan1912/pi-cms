@@ -5,17 +5,19 @@ import useMutationApi from "~/hooks/use-mutation-api"
 import { TaxonomyService } from "~/services/taxonomy.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
 import type {
-  ICategory,
   TCategoryPayload,
   TCollectionPayload,
   TTagPayload,
 } from "~/shared/models/taxonomy.model"
 
+/** Taxonomy changes rarely: reuse it across screens for a minute. */
+const STALE_TIME = 60_000
+
 export function useCategoryList() {
   return useQuery({
     queryKey: [QUERY_KEY.TAXONOMY.CATEGORIES],
     queryFn: () => TaxonomyService.GetListCategory(),
-    select: (response) => response.data,
+    staleTime: STALE_TIME,
   })
 }
 
@@ -23,7 +25,7 @@ export function useTagList() {
   return useQuery({
     queryKey: [QUERY_KEY.TAXONOMY.TAGS],
     queryFn: () => TaxonomyService.GetListTag(),
-    select: (response) => response.data,
+    staleTime: STALE_TIME,
   })
 }
 
@@ -31,14 +33,25 @@ export function useCollectionList() {
   return useQuery({
     queryKey: [QUERY_KEY.TAXONOMY.COLLECTIONS],
     queryFn: () => TaxonomyService.GetListCollection(),
-    select: (response) => response.data,
+    staleTime: STALE_TIME,
   })
 }
 
+/**
+ * Categories and collections depend on each other (a collection lists its
+ * categories and sums their snippets), so a write refreshes both.
+ */
+const invalidateCategoriesAndCollections = (
+  client: ReturnType<typeof useQueryClient>
+) =>
+  Promise.all([
+    client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.CATEGORIES] }),
+    client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.COLLECTIONS] }),
+  ])
+
 export function useCategoryMutations() {
   const client = useQueryClient()
-  const queryKey = [QUERY_KEY.TAXONOMY.CATEGORIES]
-  const onSuccess = () => client.invalidateQueries({ queryKey })
+  const onSuccess = () => invalidateCategoriesAndCollections(client)
 
   return {
     create: useMutationApi({
@@ -60,33 +73,18 @@ export function useCategoryMutations() {
       mutationFn: (id: string) => TaxonomyService.DeleteCategory(id),
       onSuccess,
     }),
-    /** Optimistic: the table reorders immediately, rolls back on error. */
-    reorder: useMutationApi({
-      mutationFn: (ids: string[]) => TaxonomyService.ReorderCategory(ids),
-      onMutate: async (ids) => {
-        await client.cancelQueries({ queryKey })
-        const previous = client.getQueryData<{ data: ICategory[] }>(queryKey)
-        if (previous) {
-          const byId = new Map(previous.data.map((item) => [item.id, item]))
-          client.setQueryData(queryKey, {
-            ...previous,
-            data: ids.flatMap((id) => byId.get(id) ?? []),
-          })
-        }
-        return { previous }
-      },
-      onError: (_error, _ids, context) => {
-        if (context?.previous) client.setQueryData(queryKey, context.previous)
-      },
-      onSettled: onSuccess,
-    }),
   }
 }
 
 export function useTagMutations() {
   const client = useQueryClient()
+  // Snippets show tag names: refresh them too
   const onSuccess = () =>
-    client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.TAGS] })
+    Promise.all([
+      client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.TAGS] }),
+      client.invalidateQueries({ queryKey: [QUERY_KEY.SNIPPET.LIST] }),
+      client.invalidateQueries({ queryKey: [QUERY_KEY.SNIPPET.DETAIL] }),
+    ])
 
   return {
     create: useMutationApi({
@@ -107,8 +105,7 @@ export function useTagMutations() {
 
 export function useCollectionMutations() {
   const client = useQueryClient()
-  const onSuccess = () =>
-    client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.COLLECTIONS] })
+  const onSuccess = () => invalidateCategoriesAndCollections(client)
 
   return {
     create: useMutationApi({
@@ -128,6 +125,18 @@ export function useCollectionMutations() {
     }),
     remove: useMutationApi({
       mutationFn: (id: string) => TaxonomyService.DeleteCollection(id),
+      onSuccess,
+    }),
+    /** Takes a category out of one collection; it stays in the others. */
+    removeCategory: useMutationApi({
+      mutationFn: ({
+        collectionId,
+        categoryId,
+      }: {
+        collectionId: string
+        categoryId: string
+      }) =>
+        TaxonomyService.RemoveCategoryFromCollection(collectionId, categoryId),
       onSuccess,
     }),
   }

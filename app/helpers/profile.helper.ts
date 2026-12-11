@@ -1,4 +1,9 @@
+import { ERole } from "~/shared/enums/common.enum"
 import type { IAuthUser, IProfile } from "~/shared/models/auth.modal"
+
+/** `app_metadata.role === "admin"` → admin; missing or anything else → user. */
+const getRole = (user: IAuthUser): ERole =>
+  user.appMetadata?.role === ERole.Admin ? ERole.Admin : ERole.User
 
 /** Same fills as the mock users; dark text is picked by `getAvatarTextColor`. */
 const AVATAR_COLORS = [
@@ -49,6 +54,7 @@ const toProfile = (user: IAuthUser): IProfile => {
     initials: getInitials(name),
     avatarUrl: metadata.avatarUrl || metadata.picture || undefined,
     avatarColor: getAvatarColor(user.id),
+    role: getRole(user),
     provider: user.appMetadata?.provider,
     createdAt: user.createdAt,
   }
@@ -57,5 +63,6 @@ const toProfile = (user: IAuthUser): IProfile => {
 export const profileHelper = {
   getInitials,
   getAvatarColor,
+  getRole,
   toProfile,
 }

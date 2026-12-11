@@ -1,9 +1,4 @@
-import {
-  LayoutGridIcon,
-  PlusIcon,
-  SearchIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react"
+import { LayoutGridIcon, PlusIcon, SlidersHorizontalIcon } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "~/lib/toast"
@@ -21,11 +16,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
   useComponentCounts,
@@ -33,6 +23,7 @@ import {
   useComponentList,
   useComponentMutations,
 } from "~/hooks/apis/use-component-api"
+import { usePermission } from "~/hooks/use-permission"
 import { useDebounceValue } from "~/hooks/use-debounce-value"
 import { DEFAULT_PAGE_SIZE } from "~/shared/constants/common.constant"
 import type { EFramework } from "~/shared/enums/common.enum"
@@ -47,6 +38,7 @@ import { ComponentFormDialog } from "./components/component-form-dialog"
 import { ConfirmDeleteDialog } from "./components/confirm-delete-dialog"
 import { FRAMEWORK_META, FRAMEWORKS } from "./components/framework-badge"
 import { SegmentedTabs } from "./components/segmented-tabs"
+import { FilterPanelCustom } from "~/components/customs/filter-panel-custom"
 
 type TFrameworkTab = "all" | EFramework
 
@@ -80,6 +72,7 @@ export default function ComponentsPage() {
     component: IBaseComponent | null
   }>({ open: false, component: null })
   const [deleting, setDeleting] = useState<IBaseComponent | null>(null)
+  const { canManage } = usePermission()
   const panelRef = useRef<HTMLElement>(null)
 
   const debouncedKeyword = useDebounceValue(keyword.trim(), 300)
@@ -149,10 +142,14 @@ export default function ComponentsPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button onClick={() => setFormState({ open: true, component: null })}>
-            <PlusIcon aria-hidden="true" />
-            {t("addComponent")}
-          </Button>
+          canManage && (
+            <Button
+              onClick={() => setFormState({ open: true, component: null })}
+            >
+              <PlusIcon aria-hidden="true" />
+              {t("addComponent")}
+            </Button>
+          )
         }
       />
 
@@ -163,48 +160,56 @@ export default function ComponentsPage() {
           onValueChange={setFramework}
           items={tabs}
         />
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <InputGroup className="flex-1 sm:w-[260px] sm:flex-none">
-            <InputGroupAddon className="ps-3">
-              <SearchIcon aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              type="search"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder={t("search")}
-              aria-label={t("searchLabel")}
-            />
-          </InputGroup>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("filters")}
-                />
-              }
-            >
-              <SlidersHorizontalIcon aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={sortBy}
-                  onValueChange={(value) => setSortBy(value as TComponentSort)}
-                >
-                  {SORTS.map((value) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {t(`sort.${value}`)}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <FilterPanelCustom
+          className="w-full flex-nowrap sm:w-auto"
+          fields={[
+            {
+              key: "keyword",
+              type: "keyword",
+              value: keyword,
+              onChange: setKeyword,
+              placeholder: t("search"),
+              "aria-label": t("searchLabel"),
+              className: "flex-1 sm:w-[260px] sm:flex-none",
+            },
+            {
+              key: "sort",
+              type: "custom",
+              render: (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("filters")}
+                      />
+                    }
+                  >
+                    <SlidersHorizontalIcon aria-hidden="true" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
+                      <DropdownMenuRadioGroup
+                        value={sortBy}
+                        onValueChange={(value) =>
+                          setSortBy(value as TComponentSort)
+                        }
+                      >
+                        {SORTS.map((value) => (
+                          <DropdownMenuRadioItem key={value} value={value}>
+                            {t(`sort.${value}`)}
+                          </DropdownMenuRadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ),
+            },
+          ]}
+        />
       </div>
 
       <div className="flex flex-wrap items-start gap-6">
@@ -223,8 +228,14 @@ export default function ComponentsPage() {
                   component={component}
                   selected={showPanel && component.id === activeId}
                   onSelect={() => handleSelect(component.id)}
-                  onEdit={() => setFormState({ open: true, component })}
-                  onDelete={() => setDeleting(component)}
+                  onEdit={
+                    canManage
+                      ? () => setFormState({ open: true, component })
+                      : undefined
+                  }
+                  onDelete={
+                    canManage ? () => setDeleting(component) : undefined
+                  }
                   onCopied={() => handleCopied(component)}
                 />
               ))}
@@ -266,8 +277,12 @@ export default function ComponentsPage() {
               ref={panelRef}
               component={selected}
               onClose={() => setPanelOpen(false)}
-              onEdit={() => setFormState({ open: true, component: selected })}
-              onDelete={() => setDeleting(selected)}
+              onEdit={
+                canManage
+                  ? () => setFormState({ open: true, component: selected })
+                  : undefined
+              }
+              onDelete={canManage ? () => setDeleting(selected) : undefined}
               onCopied={() => handleCopied(selected)}
             />
           </div>

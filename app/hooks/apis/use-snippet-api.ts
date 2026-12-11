@@ -6,9 +6,11 @@ import {
 
 import useMutationApi from "~/hooks/use-mutation-api"
 
+import { useProfile } from "~/hooks/apis/use-auth-api"
 import { SnippetService } from "~/services/snippet.service"
 import { QUERY_KEY } from "~/shared/constants/query-key.constant"
 import type {
+  ISnippet,
   ISnippetParams,
   TSnippetPayload,
 } from "~/shared/models/snippet.model"
@@ -19,7 +21,7 @@ export function useSnippetList(params: ISnippetParams) {
     queryFn: () => SnippetService.GetListSnippet(params),
     placeholderData: keepPreviousData,
   })
-  const page = query.data?.data
+  const page = query.data
   return {
     ...query,
     dataList: page?.content ?? [],
@@ -32,7 +34,6 @@ export function useSnippetCounts() {
   return useQuery({
     queryKey: [QUERY_KEY.SNIPPET.LIST, "counts"],
     queryFn: () => SnippetService.GetSnippetCounts(),
-    select: (response) => response.data,
   })
 }
 
@@ -40,7 +41,6 @@ export function useSnippetDetail(idOrSlug: string | undefined) {
   return useQuery({
     queryKey: [QUERY_KEY.SNIPPET.DETAIL, idOrSlug],
     queryFn: () => SnippetService.GetDetailSnippet(idOrSlug!),
-    select: (response) => response.data,
     enabled: Boolean(idOrSlug),
     // A missing snippet is final: show the 404 state right away
     retry: (failureCount, error) =>
@@ -48,12 +48,14 @@ export function useSnippetDetail(idOrSlug: string | undefined) {
   })
 }
 
-export function useRelatedSnippets(id: string | undefined, limit = 4) {
+export function useRelatedSnippets(
+  snippet: Pick<ISnippet, "id" | "categoryId"> | undefined,
+  limit = 4
+) {
   return useQuery({
-    queryKey: [QUERY_KEY.SNIPPET.RELATED, id, limit],
-    queryFn: () => SnippetService.GetRelatedSnippet(id!, limit),
-    select: (response) => response.data,
-    enabled: Boolean(id),
+    queryKey: [QUERY_KEY.SNIPPET.RELATED, snippet?.id, limit],
+    queryFn: () => SnippetService.GetRelatedSnippet(snippet!, limit),
+    enabled: Boolean(snippet),
   })
 }
 
@@ -63,13 +65,13 @@ export function useSnippetSearch(keyword: string, enabled = true) {
     queryKey: [QUERY_KEY.SNIPPET.SEARCH, keyword],
     queryFn: () =>
       SnippetService.GetListSnippet({ keyword, size: 6, sortBy: "copies" }),
-    select: (response) => response.data.content,
+    select: (page) => page.content,
     enabled,
     placeholderData: keepPreviousData,
   })
 }
 
-/** Invalidates every snippet query after a write. */
+/** Invalidates every snippet query (and taxonomy counts) after a write. */
 function useInvalidateSnippets() {
   const client = useQueryClient()
   return () =>
@@ -79,17 +81,23 @@ function useInvalidateSnippets() {
       client.invalidateQueries({ queryKey: [QUERY_KEY.SNIPPET.RELATED] }),
       client.invalidateQueries({ queryKey: [QUERY_KEY.SNIPPET.SEARCH] }),
       client.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD.OVERVIEW] }),
+      // Category / tag / collection snippet counts
+      client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.CATEGORIES] }),
+      client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.TAGS] }),
+      client.invalidateQueries({ queryKey: [QUERY_KEY.TAXONOMY.COLLECTIONS] }),
     ])
 }
 
 export function useSnippetMutations() {
   const invalidate = useInvalidateSnippets()
   const onSuccess = () => invalidate()
+  // New snippets and copies are authored by the signed-in user
+  const { data: profile } = useProfile()
 
   return {
     create: useMutationApi({
       mutationFn: (payload: TSnippetPayload) =>
-        SnippetService.CreateSnippet(payload),
+        SnippetService.CreateSnippet(payload, profile?.id),
       onSuccess,
     }),
     update: useMutationApi({
@@ -103,7 +111,8 @@ export function useSnippetMutations() {
       onSuccess,
     }),
     duplicate: useMutationApi({
-      mutationFn: (id: string) => SnippetService.DuplicateSnippet(id),
+      mutationFn: (snippet: ISnippet) =>
+        SnippetService.DuplicateSnippet(snippet, profile?.id),
       onSuccess,
     }),
     remove: useMutationApi({
@@ -111,15 +120,15 @@ export function useSnippetMutations() {
       onSuccess,
     }),
     restore: useMutationApi({
-      mutationFn: SnippetService.RestoreSnippet,
+      mutationFn: (snippet: ISnippet) => SnippetService.RestoreSnippet(snippet),
       onSuccess,
     }),
     toggleFavorite: useMutationApi({
-      mutationFn: (id: string) => SnippetService.ToggleFavorite(id),
+      mutationFn: (snippet: ISnippet) => SnippetService.ToggleFavorite(snippet),
       onSuccess,
     }),
     trackCopy: useMutationApi({
-      mutationFn: (id: string) => SnippetService.TrackCopy(id),
+      mutationFn: (snippet: ISnippet) => SnippetService.TrackCopy(snippet),
     }),
   }
 }
@@ -128,7 +137,6 @@ export function useCheckSlug(slug: string, excludeId?: string) {
   return useQuery({
     queryKey: [QUERY_KEY.SNIPPET.LIST, "check-slug", slug, excludeId],
     queryFn: () => SnippetService.CheckSlug(slug, excludeId),
-    select: (response) => response.data,
     enabled: slug.length > 0,
     staleTime: 0,
   })

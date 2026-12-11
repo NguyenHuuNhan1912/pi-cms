@@ -52,15 +52,15 @@ export default [
     ]),
 
     // Organization
-    route(ROUTES.TAXONOMY.CATEGORIES, "routes/dashboard/taxonomy/index.tsx", {
-      id: "categories",
-    }),
-    route(ROUTES.TAXONOMY.TAGS, "routes/dashboard/taxonomy/index.tsx", {
-      id: "tags",
-    }),
-    route(ROUTES.TAXONOMY.COLLECTIONS, "routes/dashboard/taxonomy/index.tsx", {
-      id: "collections",
-    }),
+    route(
+      ROUTES.TAXONOMY.CATEGORIES,
+      "routes/dashboard/taxonomy/categories/index.tsx"
+    ),
+    route(ROUTES.TAXONOMY.TAGS, "routes/dashboard/taxonomy/tags/index.tsx"),
+    route(
+      ROUTES.TAXONOMY.COLLECTIONS,
+      "routes/dashboard/taxonomy/collections/index.tsx"
+    ),
 
     // System
     route(ROUTES.USERS, COMING_SOON, { id: "users" }),

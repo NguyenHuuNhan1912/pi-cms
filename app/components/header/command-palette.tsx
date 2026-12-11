@@ -24,6 +24,7 @@ import {
 import { useDebounceValue } from "~/hooks/use-debounce-value"
 import { useSnippetSearch } from "~/hooks/apis/use-snippet-api"
 import { NAV_GROUPS } from "~/helpers/layout.helper"
+import { usePermission } from "~/hooks/use-permission"
 import { PATHS } from "~/shared/constants/routes.constant"
 import { ETheme } from "~/shared/enums/common.enum"
 import { useUiStore } from "~/stores/ui.store"
@@ -32,6 +33,7 @@ import { useUiStore } from "~/stores/ui.store"
 export function CommandPalette() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { canManage } = usePermission()
   const { resolvedTheme, setTheme } = useTheme()
   const open = useUiStore((state) => state.commandOpen)
   const setOpen = useUiStore((state) => state.setCommandOpen)
@@ -108,14 +110,16 @@ export function CommandPalette() {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading={t("search.groups.actions")}>
-          <CommandItem
-            value={`action ${t("nav.createNew")} snippet`}
-            onSelect={() => run(() => navigate(PATHS.SNIPPET_CREATE))}
-          >
-            <FilePlus2Icon aria-hidden="true" />
-            {t("nav.createNew")} · {t("enums.resourceType.snippet")}
-            <CommandShortcut>N</CommandShortcut>
-          </CommandItem>
+          {canManage && (
+            <CommandItem
+              value={`action ${t("nav.createNew")} snippet`}
+              onSelect={() => run(() => navigate(PATHS.SNIPPET_CREATE))}
+            >
+              <FilePlus2Icon aria-hidden="true" />
+              {t("nav.createNew")} · {t("enums.resourceType.snippet")}
+              <CommandShortcut>N</CommandShortcut>
+            </CommandItem>
+          )}
           <CommandItem
             value={`action ${t("nav.tips")}`}
             onSelect={() => run(() => navigate(PATHS.TIPS))}

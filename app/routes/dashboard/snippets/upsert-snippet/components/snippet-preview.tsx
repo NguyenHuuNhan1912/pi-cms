@@ -5,7 +5,6 @@ import { CodeBlock } from "~/components/common/code-block"
 import {
   CategoryBadge,
   LanguageBadge,
-  StatusBadge,
   TagChip,
 } from "~/components/common/resource-badges"
 import type { TSnippetFormValues } from "~/helpers/schemas/snippet.schema"
@@ -13,7 +12,11 @@ import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 
 import { InlineCodeText } from "../../components/inline-code-text"
 import { SectionCard } from "../../components/section-card"
-import { defaultFileName, languageFromFileName } from "../../utils"
+import {
+  defaultFileName,
+  defaultUsageFileName,
+  usageLanguageOf,
+} from "../../utils"
 
 /** Read-only preview of the form, rendered like the detail page. */
 export function SnippetPreview({ values }: { values: TSnippetFormValues }) {
@@ -36,7 +39,6 @@ export function SnippetPreview({ values }: { values: TSnippetFormValues }) {
           <h2 className="font-mono text-h3 font-semibold break-all">
             {values.name || t("form.untitled")}
           </h2>
-          <StatusBadge status={values.status} />
         </div>
         {values.description && (
           <p className="mt-1.5 text-body text-muted-foreground">
@@ -59,6 +61,7 @@ export function SnippetPreview({ values }: { values: TSnippetFormValues }) {
             fileName={
               values.fileName || defaultFileName(values.name, values.language)
             }
+            theme={values.theme}
           />
         </div>
       </SectionCard>
@@ -66,11 +69,9 @@ export function SnippetPreview({ values }: { values: TSnippetFormValues }) {
         <SectionCard title={t("detail.usageTitle")} inset="md">
           <CodeBlock
             code={values.usageCode}
-            language={languageFromFileName(
-              values.usageFileName,
-              values.language
-            )}
-            fileName={values.usageFileName}
+            language={usageLanguageOf(values.language)}
+            fileName={defaultUsageFileName(values.language)}
+            theme={values.theme}
           />
         </SectionCard>
       )}

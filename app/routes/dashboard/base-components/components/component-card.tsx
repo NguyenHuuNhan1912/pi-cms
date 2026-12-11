@@ -13,8 +13,9 @@ interface IComponentCardProps {
   component: IBaseComponent
   selected: boolean
   onSelect: () => void
-  onEdit: () => void
-  onDelete: () => void
+  /** Omitted for read-only users. */
+  onEdit?: () => void
+  onDelete?: () => void
   onCopied: () => void
 }
 
@@ -74,24 +75,28 @@ export function ComponentCard({
           onCopied={onCopied}
         />
         <span className="flex-1" />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground"
-          aria-label={t("editItem", { name: component.name })}
-          onClick={onEdit}
-        >
-          <PencilIcon aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground hover:text-destructive-text"
-          aria-label={t("deleteItem", { name: component.name })}
-          onClick={onDelete}
-        >
-          <Trash2Icon aria-hidden="true" />
-        </Button>
+        {onEdit && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground"
+            aria-label={t("editItem", { name: component.name })}
+            onClick={onEdit}
+          >
+            <PencilIcon aria-hidden="true" />
+          </Button>
+        )}
+        {onDelete && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-destructive-text"
+            aria-label={t("deleteItem", { name: component.name })}
+            onClick={onDelete}
+          >
+            <Trash2Icon aria-hidden="true" />
+          </Button>
+        )}
       </div>
     </article>
   )

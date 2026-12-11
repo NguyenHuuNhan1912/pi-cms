@@ -13,9 +13,7 @@
   "tabs": {
     "label": "Danh sách snippet",
     "all": "Tất cả snippet",
-    "favorites": "Yêu thích",
-    "drafts": "Bản nháp",
-    "archived": "Đã lưu trữ"
+    "favorites": "Yêu thích"
   },
   "filters": {
     "searchPlaceholder": "Tìm theo tên, mô tả hoặc thẻ…",
@@ -30,7 +28,8 @@
     "noTags": "Không tìm thấy thẻ.",
     "clearTags": "Bỏ chọn thẻ",
     "sort": "Sắp xếp",
-    "sortPrefix": "Sắp xếp:"
+    "sortPrefix": "Sắp xếp:",
+    "label": "Lọc snippet"
   },
   "sort": {
     "updated": "Mới cập nhật",
@@ -45,7 +44,8 @@
     "language": "Ngôn ngữ",
     "category": "Danh mục",
     "tags": "Thẻ",
-    "updatedAt": "Cập nhật"
+    "updatedAt": "Cập nhật",
+    "createdBy": "Người tạo"
   },
   "empty": {
     "filteredTitle": "Không có snippet phù hợp bộ lọc",
@@ -54,11 +54,7 @@
     "allTitle": "Chưa có snippet nào",
     "allDescription": "Thêm snippet đầu tiên mà đội ngũ dùng hằng ngày.",
     "favoritesTitle": "Chưa có snippet yêu thích",
-    "favoritesDescription": "Gắn sao cho snippet để mở nhanh chỉ với một cú nhấp.",
-    "draftsTitle": "Không có bản nháp",
-    "draftsDescription": "Các snippet lưu ở dạng nháp sẽ hiển thị tại đây.",
-    "archivedTitle": "Chưa có mục lưu trữ",
-    "archivedDescription": "Snippet đã lưu trữ bị ẩn khỏi danh sách và kết quả tìm kiếm."
+    "favoritesDescription": "Gắn sao cho snippet để mở nhanh chỉ với một cú nhấp."
   },
   "delete": {
     "title": "Xóa “{{name}}”?",
@@ -100,12 +96,12 @@
     "notesTitle": "Ghi chú",
     "noUsage": "Chưa có ví dụ sử dụng.",
     "noNotes": "Chưa có ghi chú.",
-    "currentVersion": "Hiện tại",
     "details": "Chi tiết",
     "related": "Snippet liên quan",
     "noRelated": "Chưa có snippet liên quan.",
     "notFoundTitle": "Không tìm thấy snippet",
-    "notFoundDescription": "Snippet có thể đã bị xóa hoặc đường dẫn không đúng."
+    "notFoundDescription": "Snippet có thể đã bị xóa hoặc đường dẫn không đúng.",
+    "createdBy": "Tạo bởi {{name}}"
   },
   "fields": {
     "name": "Tên snippet",
@@ -119,6 +115,7 @@
     "language": "Ngôn ngữ",
     "programmingLanguage": "Ngôn ngữ lập trình",
     "category": "Danh mục",
+    "collection": "Bộ sưu tập",
     "tags": "Thẻ",
     "visibility": "Quyền xem",
     "framework": "Framework",
@@ -155,6 +152,10 @@
     "notesHint": "Mỗi dòng một ghi chú. Đặt mã trong `dấu backtick`.",
     "classification": "Phân loại",
     "categoryPlaceholder": "Chọn danh mục",
+    "noCollection": "Chưa thuộc bộ sưu tập",
+    "collectionPlaceholder": "Chọn bộ sưu tập",
+    "categoryPickCollectionFirst": "Chọn bộ sưu tập trước",
+    "collectionEmpty": "Bộ sưu tập này chưa có danh mục",
     "addTag": "Thêm thẻ",
     "addTagPlaceholder": "Thêm thẻ…",
     "tagsFull": "Đã đủ số thẻ",
@@ -184,6 +185,7 @@
     "descriptionMax": "Tối đa 160 ký tự.",
     "codeRequired": "Thêm nội dung mã cho snippet.",
     "languageRequired": "Chọn ngôn ngữ lập trình.",
+    "collectionRequired": "Chọn bộ sưu tập.",
     "categoryRequired": "Chọn danh mục.",
     "tagsMax": "Tối đa 6 thẻ."
   },
@@ -193,5 +195,8 @@
     "editDescription": "Các thay đổi với snippet này sẽ bị mất.",
     "stay": "Tiếp tục chỉnh sửa",
     "leave": "Rời trang"
+  },
+  "author": {
+    "otherMember": "Thành viên khác"
   }
 }

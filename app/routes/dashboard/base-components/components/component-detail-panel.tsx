@@ -1,3 +1,4 @@
+import type { ColumnDef } from "@tanstack/react-table"
 import { cn } from "~/lib/utils"
 import dayjs from "dayjs"
 import "dayjs/locale/vi"
@@ -13,20 +14,15 @@ import { forwardRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { CodeBlock } from "~/components/common/code-block"
+import { TableCustom } from "~/components/customs/table-custom"
 import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { useCopy } from "~/hooks/use-copy"
+import type { TTableFeatures } from "~/shared/constants/table.constant"
 import type {
   IBaseComponent,
+  IComponentProp,
   TComponentStability,
 } from "~/shared/models/component.model"
 
@@ -49,6 +45,51 @@ const STABILITY_TONE: Record<
 
 function PropsTable({ component }: { component: IBaseComponent }) {
   const { t } = useTranslation("components")
+  const columns: ColumnDef<TTableFeatures, IComponentProp>[] = [
+    {
+      id: "name",
+      header: () => t("detail.propsTable.name"),
+      meta: { className: "px-3", cellClassName: "align-top" },
+      cell: ({ row: { original: prop } }) => (
+        <>
+          <span className="flex flex-wrap items-center gap-1.5">
+            <code className="font-mono text-[12.5px] font-semibold text-link">
+              {prop.name}
+            </code>
+            {prop.required && (
+              <Badge color="error" className="h-[18px] px-1.5 text-[10.5px]">
+                {t("detail.propsTable.required")}
+              </Badge>
+            )}
+          </span>
+          <span className="mt-0.5 block min-w-40 text-caption text-muted-foreground">
+            {prop.description}
+          </span>
+        </>
+      ),
+    },
+    {
+      id: "type",
+      header: () => t("detail.propsTable.type"),
+      meta: { className: "px-3", cellClassName: "max-w-56 align-top" },
+      cell: ({ row }) => (
+        <code className="font-mono text-[12px] break-words text-foreground">
+          {row.original.type}
+        </code>
+      ),
+    },
+    {
+      id: "default",
+      header: () => t("detail.propsTable.default"),
+      meta: { className: "px-3", cellClassName: "align-top" },
+      cell: ({ row }) => (
+        <code className="font-mono text-[12px] text-muted-foreground">
+          {row.original.defaultValue ?? "—"}
+        </code>
+      ),
+    },
+  ]
+
   if (!component.props.length) {
     return (
       <p className="rounded-[10px] border border-dashed border-input px-4 py-8 text-center text-body-sm text-muted-foreground">
@@ -58,58 +99,14 @@ function PropsTable({ component }: { component: IBaseComponent }) {
   }
   return (
     <div className="overflow-hidden rounded-lg border border-border">
-      <Table className="text-body-sm">
-        <TableHeader>
-          <TableRow className="bg-muted hover:bg-muted">
-            <TableHead className="h-9 px-3 text-xs leading-4 font-semibold text-muted-foreground">
-              {t("detail.propsTable.name")}
-            </TableHead>
-            <TableHead className="h-9 px-3 text-xs leading-4 font-semibold text-muted-foreground">
-              {t("detail.propsTable.type")}
-            </TableHead>
-            <TableHead className="h-9 px-3 text-xs leading-4 font-semibold text-muted-foreground">
-              {t("detail.propsTable.default")}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {component.props.map((prop) => (
-            <TableRow
-              key={prop.name}
-              className="align-top hover:bg-transparent"
-            >
-              <TableCell className="px-3 py-2.5 align-top whitespace-normal">
-                <span className="flex flex-wrap items-center gap-1.5">
-                  <code className="font-mono text-[12.5px] font-semibold text-link">
-                    {prop.name}
-                  </code>
-                  {prop.required && (
-                    <Badge
-                      color="error"
-                      className="h-[18px] px-1.5 text-[10.5px]"
-                    >
-                      {t("detail.propsTable.required")}
-                    </Badge>
-                  )}
-                </span>
-                <span className="mt-0.5 block min-w-40 text-caption text-muted-foreground">
-                  {prop.description}
-                </span>
-              </TableCell>
-              <TableCell className="max-w-56 px-3 py-2.5 align-top whitespace-normal">
-                <code className="font-mono text-[12px] break-words text-foreground">
-                  {prop.type}
-                </code>
-              </TableCell>
-              <TableCell className="px-3 py-2.5 align-top">
-                <code className="font-mono text-[12px] text-muted-foreground">
-                  {prop.defaultValue ?? "—"}
-                </code>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <TableCustom
+        columns={columns}
+        data={component.props}
+        getRowId={(prop) => prop.name}
+        size="sm"
+        className="text-body-sm"
+        aria-label={t("detail.tabs.props")}
+      />
     </div>
   )
 }
@@ -117,8 +114,9 @@ function PropsTable({ component }: { component: IBaseComponent }) {
 interface IComponentDetailPanelProps {
   component: IBaseComponent
   onClose: () => void
-  onEdit: () => void
-  onDelete: () => void
+  /** Omitted for read-only users. */
+  onEdit?: () => void
+  onDelete?: () => void
   onCopied: () => void
   className?: string
 }
@@ -238,18 +236,22 @@ export const ComponentDetailPanel = forwardRef<
               {copied ? t("toast.copied") : ""}
             </span>
           </Button>
-          <Button variant="outline" onClick={onEdit}>
-            <PencilIcon aria-hidden="true" />
-            {t("actions.edit")}
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t("deleteComponent", { name: component.name })}
-            onClick={onDelete}
-          >
-            <Trash2Icon aria-hidden="true" />
-          </Button>
+          {onEdit && (
+            <Button variant="outline" onClick={onEdit}>
+              <PencilIcon aria-hidden="true" />
+              {t("actions.edit")}
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t("deleteComponent", { name: component.name })}
+              onClick={onDelete}
+            >
+              <Trash2Icon aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </div>
     </section>

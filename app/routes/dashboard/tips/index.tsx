@@ -1,4 +1,4 @@
-import { FileTextIcon, PenLineIcon, SearchIcon } from "lucide-react"
+import { FileTextIcon, PenLineIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
@@ -8,18 +8,6 @@ import { DataPagination } from "~/components/common/data-pagination"
 import { EmptyState } from "~/components/common/empty-state"
 import { PageHeader } from "~/components/common/page-header"
 import { Button } from "~/components/ui/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select"
 import { commonHelper } from "~/helpers/common.helper"
 import {
   useTipCategories,
@@ -27,6 +15,7 @@ import {
   useTipList,
   useTipMutations,
 } from "~/hooks/apis/use-tip-api"
+import { usePermission } from "~/hooks/use-permission"
 import { useDebounceValue } from "~/hooks/use-debounce-value"
 import { TIP_PAGE_SIZE } from "~/services/tip.service"
 import { PATHS } from "~/shared/constants/routes.constant"
@@ -38,6 +27,7 @@ import { SegmentedTabs } from "~/routes/dashboard/base-components/components/seg
 import { FeaturedTipCard } from "./components/featured-tip-card"
 import { TipFormDialog } from "./components/tip-form-dialog"
 import { TipList } from "./components/tip-list"
+import { FilterPanelCustom } from "~/components/customs/filter-panel-custom"
 
 type TStatusTab = "all" | EResourceStatus
 
@@ -64,6 +54,7 @@ export default function TipsPage() {
     tip: null,
   })
   const [deleting, setDeleting] = useState<ITip | null>(null)
+  const { canManage } = usePermission()
 
   const debouncedKeyword = useDebounceValue(keyword.trim(), 300)
   const filters = {
@@ -105,10 +96,12 @@ export default function TipsPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button onClick={() => setFormState({ open: true, tip: null })}>
-            <PenLineIcon aria-hidden="true" />
-            {t("writeTip")}
-          </Button>
+          canManage && (
+            <Button onClick={() => setFormState({ open: true, tip: null })}>
+              <PenLineIcon aria-hidden="true" />
+              {t("writeTip")}
+            </Button>
+          )
         }
       />
 
@@ -138,53 +131,35 @@ export default function TipsPage() {
               })),
             ]}
           />
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-            <InputGroup className="w-full sm:w-[240px]">
-              <InputGroupAddon className="ps-3">
-                <SearchIcon aria-hidden="true" />
-              </InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder={t("search")}
-                aria-label={t("searchLabel")}
-              />
-            </InputGroup>
-            <Select
-              value={categoryId}
-              onValueChange={(value) => setCategoryId(value ?? ALL_CATEGORIES)}
-              items={[
-                { value: ALL_CATEGORIES, label: t("allCategories") },
-                ...categories.map((category) => ({
+          <FilterPanelCustom
+            aria-label={t("filtersLabel")}
+            className="w-full sm:w-auto sm:flex-nowrap"
+            fields={[
+              {
+                key: "keyword",
+                type: "keyword",
+                value: keyword,
+                onChange: setKeyword,
+                placeholder: t("search"),
+                "aria-label": t("searchLabel"),
+                className: "sm:w-[240px]",
+              },
+              {
+                key: "category",
+                type: "select",
+                value: categoryId === ALL_CATEGORIES ? null : categoryId,
+                onChange: (value) => setCategoryId(value ?? ALL_CATEGORIES),
+                "aria-label": t("categoryFilter"),
+                allLabel: t("allCategories"),
+                options: categories.map((category) => ({
                   value: category.id,
                   label: category.name,
+                  color: category.color,
                 })),
-              ]}
-            >
-              <SelectTrigger
-                className="w-full sm:w-[160px]"
-                aria-label={t("categoryFilter")}
-              >
-                <SelectValue className="truncate" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_CATEGORIES}>
-                  {t("allCategories")}
-                </SelectItem>
-                {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    <span
-                      aria-hidden="true"
-                      className="size-2 rounded-[2px]"
-                      style={{ background: category.color }}
-                    />
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                className: "w-full sm:w-[160px]",
+              },
+            ]}
+          />
         </div>
 
         <div className="border-t border-border">
@@ -210,8 +185,12 @@ export default function TipsPage() {
             <TipList
               tips={list.dataList}
               loading={list.isLoading}
-              onEdit={(tip) => setFormState({ open: true, tip })}
-              onDelete={setDeleting}
+              onEdit={
+                canManage
+                  ? (tip) => setFormState({ open: true, tip })
+                  : undefined
+              }
+              onDelete={canManage ? setDeleting : undefined}
             />
           )}
         </div>

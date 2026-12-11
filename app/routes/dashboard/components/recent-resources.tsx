@@ -1,3 +1,4 @@
+import type { ColumnDef } from "@tanstack/react-table"
 import { cn } from "~/lib/utils"
 import { ArrowRightIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -5,6 +6,7 @@ import { Link } from "react-router"
 
 import { LanguageBadge } from "~/components/common/resource-badges"
 import { UserAvatar } from "~/components/common/user-avatar"
+import { TableCustom } from "~/components/customs/table-custom"
 import { buttonVariants } from "~/components/ui/button"
 import { Skeleton } from "~/components/ui/skeleton"
 import { commonHelper } from "~/helpers/common.helper"
@@ -16,6 +18,7 @@ import {
   ToneIcon,
 } from "~/routes/dashboard/components/tone-icon"
 import { PATHS } from "~/shared/constants/routes.constant"
+import type { TTableFeatures } from "~/shared/constants/table.constant"
 import { EResourceType } from "~/shared/enums/common.enum"
 import type { IRecentResource } from "~/shared/models/dashboard.model"
 
@@ -23,9 +26,6 @@ interface IRecentResourcesProps {
   items: IRecentResource[] | undefined
   isLoading: boolean
 }
-
-const thClass =
-  "px-4 py-2.5 text-start text-caption font-semibold whitespace-nowrap text-muted-foreground"
 
 export function RecentResources({ items, isLoading }: IRecentResourcesProps) {
   const { t, i18n } = useTranslation("dashboard")
@@ -67,6 +67,44 @@ export function RecentResources({ items, isLoading }: IRecentResourcesProps) {
     )
   }
 
+  const columns: ColumnDef<TTableFeatures, IRecentResource>[] = [
+    {
+      id: "resource",
+      header: () => t("recent.resource"),
+      meta: {
+        className: "max-w-[320px]",
+        cellClassName: "py-3.5",
+        skeleton: <Skeleton className="h-8 w-56" />,
+      },
+      cell: ({ row }) => renderName(row.original),
+    },
+    {
+      id: "language",
+      header: () => t("recent.language"),
+      meta: { cellClassName: "py-3.5" },
+      cell: ({ row }) => <LanguageBadge language={row.original.language} />,
+    },
+    {
+      id: "author",
+      header: () => t("recent.author"),
+      meta: { cellClassName: "py-3.5" },
+      cell: ({ row }) => renderAuthor(row.original.authorId),
+    },
+    {
+      id: "added",
+      header: () => t("recent.added"),
+      meta: { cellClassName: "py-3.5" },
+      cell: ({ row }) => (
+        <time
+          dateTime={row.original.createdAt}
+          className="text-body-sm whitespace-nowrap text-muted-foreground"
+        >
+          {dateHelper.formatRelative(row.original.createdAt, lang)}
+        </time>
+      ),
+    },
+  ]
+
   return (
     <SectionCard
       headingId="dashboard-recent"
@@ -83,95 +121,31 @@ export function RecentResources({ items, isLoading }: IRecentResourcesProps) {
       }
     >
       <div className="pt-4">
-        {/* ≥ 640 px: table */}
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full min-w-[620px] border-collapse text-sm leading-5">
-            <thead>
-              <tr className="border-b border-border bg-muted">
-                <th scope="col" className={thClass}>
-                  {t("recent.resource")}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t("recent.language")}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t("recent.author")}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t("recent.added")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading
-                ? Array.from({ length: 6 }, (_, index) => (
-                    <tr
-                      key={index}
-                      className="border-b border-border last:border-0"
-                    >
-                      <td className="px-4 py-3.5" colSpan={4}>
-                        <Skeleton className="h-8 w-full" />
-                      </td>
-                    </tr>
-                  ))
-                : rows.map((item) => (
-                    <tr
-                      key={item.id}
-                      className="border-b border-border transition-colors last:border-0 hover:bg-muted/50"
-                    >
-                      <td className="max-w-[320px] px-4 py-3.5 align-middle">
-                        {renderName(item)}
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <LanguageBadge language={item.language} />
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        {renderAuthor(item.authorId)}
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <time
-                          dateTime={item.createdAt}
-                          className="text-body-sm whitespace-nowrap text-muted-foreground"
-                        >
-                          {dateHelper.formatRelative(item.createdAt, lang)}
-                        </time>
-                      </td>
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* < 640 px: stacked cards */}
-        <ul className="border-t border-border sm:hidden">
-          {isLoading
-            ? Array.from({ length: 4 }, (_, index) => (
-                <li
-                  key={index}
-                  className="border-b border-border px-4 py-3.5 last:border-0"
+        <TableCustom
+          columns={columns}
+          data={rows}
+          getRowId={(item) => item.id}
+          loading={isLoading}
+          size="sm"
+          tableClassName="min-w-[620px]"
+          aria-label={t("recent.title")}
+          mobileClassName="border-t border-border"
+          renderMobileItem={(item) => (
+            <div className="flex flex-col gap-2.5">
+              {renderName(item)}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 ps-11">
+                <LanguageBadge language={item.language} />
+                {renderAuthor(item.authorId)}
+                <time
+                  dateTime={item.createdAt}
+                  className="text-body-sm text-muted-foreground"
                 >
-                  <Skeleton className="h-12 w-full" />
-                </li>
-              ))
-            : rows.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-2.5 border-b border-border px-4 py-3.5 last:border-0"
-                >
-                  {renderName(item)}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 ps-11">
-                    <LanguageBadge language={item.language} />
-                    {renderAuthor(item.authorId)}
-                    <time
-                      dateTime={item.createdAt}
-                      className="text-body-sm text-muted-foreground"
-                    >
-                      {dateHelper.formatRelative(item.createdAt, lang)}
-                    </time>
-                  </div>
-                </li>
-              ))}
-        </ul>
+                  {dateHelper.formatRelative(item.createdAt, lang)}
+                </time>
+              </div>
+            </div>
+          )}
+        />
       </div>
     </SectionCard>
   )

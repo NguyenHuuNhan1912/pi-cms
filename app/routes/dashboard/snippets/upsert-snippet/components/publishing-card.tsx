@@ -2,24 +2,14 @@ import { TriangleAlertIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { StatusBadge } from "~/components/common/resource-badges"
 import { UserAvatar } from "~/components/common/user-avatar"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "~/components/ui/select"
-import { EResourceStatus } from "~/shared/enums/common.enum"
-import type { IUser } from "~/shared/models/common.model"
+import type { IDisplayUser } from "~/hooks/use-snippet-author"
 
 import { SectionCard } from "../../components/section-card"
 
 interface IPublishingCardProps {
-  status: EResourceStatus
-  onStatusChange: (status: EResourceStatus) => void
   lastSaved: ReactNode
-  author?: IUser
+  author?: IDisplayUser
   /** Validation summary: number of fields with errors and the hint. */
   issues: { count: number; hint: string }
 }
@@ -34,8 +24,6 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
 }
 
 export function PublishingCard({
-  status,
-  onStatusChange,
   lastSaved,
   author,
   issues,
@@ -45,43 +33,18 @@ export function PublishingCard({
   return (
     <SectionCard title={t("form.publishing")}>
       <div className="flex flex-col gap-3">
-        <Row label={t("fields.status")}>
-          <Select
-            value={status}
-            onValueChange={(value) => onStatusChange(value as EResourceStatus)}
-          >
-            <SelectTrigger
-              size="sm"
-              aria-label={t("fields.status")}
-              className="h-7 gap-1 border-transparent bg-transparent ps-1 pe-1 hover:bg-accent data-[size=sm]:h-7"
-            >
-              <StatusBadge status={status} />
-            </SelectTrigger>
-            <SelectContent
-              align="end"
-              alignItemWithTrigger={false}
-              className="min-w-40"
-            >
-              {Object.values(EResourceStatus).map((item) => (
-                <SelectItem key={item} value={item}>
-                  <StatusBadge status={item} />
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Row>
         <Row label={t("form.lastSaved")}>
           <span className="text-body-sm">{lastSaved}</span>
         </Row>
         {author && (
           <Row label={t("fields.author")}>
-            <span className="inline-flex items-center gap-1.5 text-body-sm">
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-body-sm">
               <UserAvatar
                 user={author}
                 size="xs"
                 className="size-5 text-[10px]"
               />
-              {author.name}
+              <span className="truncate">{author.name}</span>
             </span>
           </Row>
         )}

@@ -56,9 +56,10 @@ export function handleSnippetShortcut(
     action()
   }
   if (key === "enter") run(() => actions.view(snippet))
+  else if (key === "c" && mod) run(() => actions.copyCode(snippet))
+  else if (!actions.canManage) return
   else if (key === "e" && !mod) run(() => actions.edit(snippet))
   else if (key === "d" && mod) run(() => actions.duplicate(snippet))
-  else if (key === "c" && mod) run(() => actions.copyCode(snippet))
   else if (key === "backspace" || key === "delete")
     run(() => actions.requestDelete(snippet))
 }
@@ -91,14 +92,14 @@ export function SnippetActionsMenu({
       shortcut: SNIPPET_SHORTCUTS.view,
       onClick: () => actions.view(snippet),
     },
-    {
+    actions.canManage && {
       key: "edit",
       icon: PencilIcon,
       label: t("common:actions.edit"),
       shortcut: SNIPPET_SHORTCUTS.edit,
       onClick: () => actions.edit(snippet),
     },
-    {
+    actions.canManage && {
       key: "duplicate",
       icon: CopyIcon,
       label: t("common:actions.duplicate"),
@@ -157,16 +158,20 @@ export function SnippetActionsMenu({
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={() => actions.requestDelete(snippet)}
-          className="min-h-8"
-        >
-          <Trash2Icon aria-hidden="true" />
-          <span>{t("common:actions.delete")}</span>
-          <MenuShortcut>{SNIPPET_SHORTCUTS.delete}</MenuShortcut>
-        </DropdownMenuItem>
+        {actions.canManage && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => actions.requestDelete(snippet)}
+              className="min-h-8"
+            >
+              <Trash2Icon aria-hidden="true" />
+              <span>{t("common:actions.delete")}</span>
+              <MenuShortcut>{SNIPPET_SHORTCUTS.delete}</MenuShortcut>
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

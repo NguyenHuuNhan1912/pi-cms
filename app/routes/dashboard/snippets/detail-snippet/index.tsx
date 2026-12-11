@@ -14,7 +14,7 @@ import {
   useSnippetDetail,
   useSnippetMutations,
 } from "~/hooks/apis/use-snippet-api"
-import { useLookups } from "~/hooks/apis/use-taxonomy-api"
+import { useSnippetAuthor } from "~/hooks/use-snippet-author"
 import { PATHS } from "~/shared/constants/routes.constant"
 import type { ISnippet } from "~/shared/models/snippet.model"
 import { useBreadcrumb } from "~/stores/breadcrumb.store"
@@ -24,6 +24,7 @@ import { InlineCodeText } from "../components/inline-code-text"
 import { SectionCard } from "../components/section-card"
 import { UnderlineTabs } from "../components/underline-tabs"
 import { useSnippetActions } from "../components/use-snippet-actions"
+import { defaultUsageFileName, usageLanguageOf } from "../utils"
 import { SnippetDetailHeader } from "./components/snippet-detail-header"
 import {
   RelatedSnippetsCard,
@@ -68,7 +69,10 @@ export default function DetailSnippetPage() {
     )
   }
 
-  const onCopied = () => trackCopy.mutate(snippet.id)
+  // Counting a copy writes copy_count: admins only
+  const onCopied = () => {
+    if (actions.canManage) trackCopy.mutate(snippet)
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -116,11 +120,7 @@ function SnippetContent({
     { value: "code" as const, label: t("detail.tabs.code") },
     { value: "usage" as const, label: t("detail.tabs.usage") },
     { value: "notes" as const, label: t("detail.tabs.notes") },
-    {
-      value: "history" as const,
-      label: t("detail.tabs.history"),
-      count: snippet.history.length,
-    },
+    { value: "history" as const, label: t("detail.tabs.history") },
   ].map((item) => ({ ...item, controls: PANEL_ID }))
 
   return (
@@ -139,7 +139,7 @@ function SnippetContent({
               code={snippet.code}
               language={snippet.language}
               fileName={snippet.fileName}
-              highlightLines={snippet.highlightLines}
+              theme={snippet.theme}
               onCopied={onCopied}
             />
           )}
@@ -150,15 +150,8 @@ function SnippetContent({
       </section>
 
       {tab === "code" && snippet.usage && (
-        <SectionCard
-          title={t("detail.usageTitle")}
-          description={snippet.usage.description}
-        >
-          <CodeBlock
-            code={snippet.usage.code}
-            language={snippet.usage.language}
-            fileName={snippet.usage.fileName}
-          />
+        <SectionCard title={t("detail.usageTitle")}>
+          <UsageCode snippet={snippet} />
         </SectionCard>
       )}
       {tab === "code" && snippet.notes.length > 0 && (
@@ -179,19 +172,18 @@ function UsageContent({ snippet }: { snippet: ISnippet }) {
       </p>
     )
   }
+  return <UsageCode snippet={snippet} />
+}
+
+/** `usage_example` has no file name or language: both follow the snippet. */
+function UsageCode({ snippet }: { snippet: ISnippet }) {
   return (
-    <div className="flex flex-col gap-4">
-      {snippet.usage.description && (
-        <p className="text-body-sm text-muted-foreground">
-          {snippet.usage.description}
-        </p>
-      )}
-      <CodeBlock
-        code={snippet.usage.code}
-        language={snippet.usage.language}
-        fileName={snippet.usage.fileName}
-      />
-    </div>
+    <CodeBlock
+      code={snippet.usage}
+      language={usageLanguageOf(snippet.language)}
+      fileName={defaultUsageFileName(snippet.language)}
+      theme={snippet.theme}
+    />
   )
 }
 
@@ -215,56 +207,30 @@ function NotesList({ notes }: { notes: string[] }) {
   )
 }
 
+/** Who created the snippet and when; edits are not versioned. */
 function HistoryList({ snippet }: { snippet: ISnippet }) {
   const { t, i18n } = useTranslation("snippets")
   const lang = i18n.resolvedLanguage ?? "en"
-  const { getUser } = useLookups()
+  const author = useSnippetAuthor()(snippet.createdBy)
 
   return (
-    <ol className="flex flex-col">
-      {snippet.history.map((entry, index) => {
-        const author = getUser(entry.authorId)
-        return (
-          <li
-            key={entry.version}
-            className="relative flex gap-3 pb-5 last:pb-0"
-          >
-            {index < snippet.history.length - 1 && (
-              <span
-                aria-hidden="true"
-                className="absolute start-[13px] top-8 bottom-1 w-px bg-border"
-              />
-            )}
-            {author ? (
-              <UserAvatar user={author} size="sm" />
-            ) : (
-              <span className="size-7 shrink-0 rounded-full bg-muted" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 text-body-sm">
-                <span className="inline-flex h-5 items-center rounded-xs bg-muted px-1.5 font-mono text-xs font-semibold">
-                  v{entry.version}
-                </span>
-                <span className="font-medium text-foreground">
-                  {entry.summary}
-                </span>
-                {entry.version === snippet.version && (
-                  <span className="text-xs font-semibold text-success-fg">
-                    {t("detail.currentVersion")}
-                  </span>
-                )}
-              </p>
-              <p className="mt-1 text-caption text-muted-foreground">
-                {author?.name ?? "—"} ·{" "}
-                <time dateTime={entry.updatedAt}>
-                  {dateHelper.formatDateTime(entry.updatedAt, lang)}
-                </time>
-              </p>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
+    <div className="flex gap-3">
+      {author ? (
+        <UserAvatar user={author} size="sm" />
+      ) : (
+        <span className="size-7 shrink-0 rounded-full bg-muted" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-body-sm font-medium text-foreground">
+          {t("detail.createdBy", { name: author?.name ?? "—" })}
+        </p>
+        <p className="mt-1 text-caption text-muted-foreground">
+          <time dateTime={snippet.createdAt}>
+            {dateHelper.formatDateTime(snippet.createdAt, lang)}
+          </time>
+        </p>
+      </div>
+    </div>
   )
 }
 

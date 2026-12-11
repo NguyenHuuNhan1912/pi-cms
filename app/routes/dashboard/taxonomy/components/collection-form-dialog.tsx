@@ -1,12 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { toast } from "~/lib/toast"
 import { z } from "zod"
 
-import { UserAvatar } from "~/components/common/user-avatar"
-import { Checkbox } from "~/components/ui/checkbox"
 import {
   Field,
   FieldDescription,
@@ -15,32 +13,47 @@ import {
 } from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
 import { Textarea } from "~/components/ui/textarea"
+import { commonHelper } from "~/helpers/common.helper"
+import errorHelper from "~/helpers/error.helper"
 import { useCollectionMutations } from "~/hooks/apis/use-taxonomy-manage-api"
-import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { FormDialog } from "~/routes/dashboard/taxonomy/components/form-dialog"
-import { MOCK_CURRENT_USER } from "~/shared/constants/mock-common.constant"
+import { TaxonomyMultiSelect } from "~/routes/dashboard/taxonomy/components/taxonomy-multi-select"
+import { EErrorCode } from "~/shared/enums/common.enum"
 import type {
+  ICategory,
   ICollection,
   TCollectionPayload,
 } from "~/shared/models/taxonomy.model"
 
 const NAME_MAX = 60
 const DESCRIPTION_MAX = 140
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 interface ICollectionFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Edit when set, create otherwise. */
   collection?: ICollection
+  /** Every category: one may be in several collections. */
+  categories: ICategory[]
+}
+
+const EMPTY: TCollectionPayload = {
+  name: "",
+  slug: "",
+  description: "",
+  categoryIds: [],
 }
 
 export function CollectionFormDialog({
   open,
   onOpenChange,
   collection,
+  categories,
 }: ICollectionFormDialogProps) {
   const { t } = useTranslation("taxonomy")
-  const { users } = useLookups()
   const { create, update } = useCollectionMutations()
+  const slugTouched = useRef(false)
 
   const schema = useMemo(
     () =>
@@ -50,6 +63,11 @@ export function CollectionFormDialog({
           .trim()
           .min(1, t("validation.nameRequired"))
           .max(NAME_MAX, t("validation.nameTooLong", { max: NAME_MAX })),
+        slug: z
+          .string()
+          .trim()
+          .min(1, t("validation.slugRequired"))
+          .regex(SLUG_PATTERN, t("validation.slugInvalid")),
         description: z
           .string()
           .trim()
@@ -57,7 +75,8 @@ export function CollectionFormDialog({
             DESCRIPTION_MAX,
             t("validation.descriptionTooLong", { max: DESCRIPTION_MAX })
           ),
-        memberIds: z.array(z.string()).min(1, t("validation.membersRequired")),
+        // Optional: a collection may start empty
+        categoryIds: z.array(z.string()),
       }),
     [t]
   )
@@ -67,28 +86,45 @@ export function CollectionFormDialog({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    setValue,
+    setError,
+    watch,
+    formState: { errors, isSubmitted },
   } = useForm<TCollectionPayload>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: "",
-      description: "",
-      memberIds: [MOCK_CURRENT_USER.id],
-    },
+    defaultValues: EMPTY,
   })
 
   useEffect(() => {
     if (!open) return
+    slugTouched.current = Boolean(collection)
     reset(
       collection
         ? {
             name: collection.name,
+            slug: collection.slug,
             description: collection.description,
-            memberIds: collection.memberIds,
+            categoryIds: collection.categoryIds,
           }
-        : { name: "", description: "", memberIds: [MOCK_CURRENT_USER.id] }
+        : EMPTY
     )
   }, [open, collection, reset])
+
+  // Keep the slug in sync with the name until the user edits it.
+  const name = watch("name")
+  useEffect(() => {
+    if (!slugTouched.current) {
+      setValue("slug", commonHelper.slugify(name), {
+        shouldValidate: isSubmitted,
+      })
+    }
+  }, [name, setValue, isSubmitted])
+
+  const slugField = register("slug", {
+    onChange: () => {
+      slugTouched.current = true
+    },
+  })
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -100,8 +136,14 @@ export function CollectionFormDialog({
         toast.success(t("collection.created", { name: values.name }))
       }
       onOpenChange(false)
-    } catch {
-      toast.error(t("saveFailed"))
+    } catch (error) {
+      const code = errorHelper.getCode(error)
+      if (code === EErrorCode.UniqueViolation) {
+        // `collections.slug` is unique
+        setError("slug", { message: t("validation.collectionSlugTaken") })
+      } else {
+        toast.error(t("saveFailed"))
+      }
     }
   })
 
@@ -127,6 +169,29 @@ export function CollectionFormDialog({
         />
         <FieldError errors={[errors.name]} />
       </Field>
+      <Field className="gap-2" data-invalid={Boolean(errors.slug)}>
+        <FieldLabel htmlFor="collection-slug">
+          {t("collection.slug")}
+        </FieldLabel>
+        <Input
+          id="collection-slug"
+          autoComplete="off"
+          className="font-mono text-[13px]"
+          aria-invalid={Boolean(errors.slug)}
+          aria-describedby="collection-slug-hint"
+          {...slugField}
+        />
+        {errors.slug ? (
+          <FieldError errors={[errors.slug]} />
+        ) : (
+          <FieldDescription
+            id="collection-slug-hint"
+            className="text-[13px] leading-5"
+          >
+            {t("collection.slugHint")}
+          </FieldDescription>
+        )}
+      </Field>
       <Field className="gap-2" data-invalid={Boolean(errors.description)}>
         <FieldLabel htmlFor="collection-description">
           {t("collection.descriptionLabel")}
@@ -142,48 +207,37 @@ export function CollectionFormDialog({
       </Field>
       <Controller
         control={control}
-        name="memberIds"
+        name="categoryIds"
         render={({ field }) => (
-          <fieldset
-            className="flex flex-col gap-2"
-            aria-describedby="collection-members-hint"
-            aria-invalid={Boolean(errors.memberIds)}
-          >
-            <legend className="text-sm leading-5 font-medium">
-              {t("collection.members")}
-            </legend>
+          <Field className="gap-2">
+            <FieldLabel htmlFor="collection-categories">
+              {t("collection.categories")}{" "}
+              <span className="font-normal text-muted-foreground">
+                ({t("optional")})
+              </span>
+            </FieldLabel>
+            <TaxonomyMultiSelect
+              id="collection-categories"
+              aria-describedby="collection-categories-hint"
+              value={field.value}
+              onChange={field.onChange}
+              options={categories}
+              placeholder={t("collection.categoriesPlaceholder")}
+              selectedLabel={(count) =>
+                t("collection.categoriesSelected", { count })
+              }
+              searchPlaceholder={t("collection.searchCategories")}
+              noMatch={t("collection.noCategoryMatch")}
+              noOptions={t("collection.noAvailableCategories")}
+              removeLabel={(name) => t("collection.removeCategory", { name })}
+            />
             <FieldDescription
-              id="collection-members-hint"
+              id="collection-categories-hint"
               className="text-[13px] leading-5"
             >
-              {t("collection.membersHint")}
+              {t("collection.categoriesHint")}
             </FieldDescription>
-            <div className="grid gap-1 sm:grid-cols-2">
-              {users.map((user) => {
-                const checked = field.value.includes(user.id)
-                return (
-                  <label
-                    key={user.id}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent"
-                  >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={(next) =>
-                        field.onChange(
-                          next
-                            ? [...field.value, user.id]
-                            : field.value.filter((id) => id !== user.id)
-                        )
-                      }
-                    />
-                    <UserAvatar user={user} size="xs" />
-                    <span className="truncate text-body-sm">{user.name}</span>
-                  </label>
-                )
-              })}
-            </div>
-            <FieldError errors={[errors.memberIds]} />
-          </fieldset>
+          </Field>
         )}
       />
     </FormDialog>

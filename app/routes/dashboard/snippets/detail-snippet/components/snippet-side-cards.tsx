@@ -1,5 +1,5 @@
 import { cn } from "~/lib/utils"
-import { CodeIcon, GlobeIcon, LockIcon, UsersIcon } from "lucide-react"
+import { CodeIcon, LayersIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
@@ -9,23 +9,14 @@ import {
   LanguageBadge,
   TagChip,
 } from "~/components/common/resource-badges"
-import { Badge } from "~/components/ui/badge"
 import { Skeleton } from "~/components/ui/skeleton"
-import { commonHelper } from "~/helpers/common.helper"
 import { dateHelper } from "~/helpers/date.helper"
 import { useRelatedSnippets } from "~/hooks/apis/use-snippet-api"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { PATHS } from "~/shared/constants/routes.constant"
-import { EVisibility } from "~/shared/enums/common.enum"
 import type { ISnippet } from "~/shared/models/snippet.model"
 
 import { SectionCard } from "../../components/section-card"
-
-export const VISIBILITY_ICON = {
-  [EVisibility.Public]: GlobeIcon,
-  [EVisibility.Team]: UsersIcon,
-  [EVisibility.Private]: LockIcon,
-}
 
 function DetailRow({
   label,
@@ -52,15 +43,35 @@ function DetailRow({
 export function SnippetDetailsCard({ snippet }: { snippet: ISnippet }) {
   const { t, i18n } = useTranslation("snippets")
   const lang = i18n.resolvedLanguage ?? "en"
-  const { getCategory } = useLookups()
+  const { getCategory, collections } = useLookups()
   const category = getCategory(snippet.categoryId)
-  const VisibilityIcon = VISIBILITY_ICON[snippet.visibility]
+  // The snippet's collections are the ones listing its category
+  const collectionNames = collections
+    .filter((collection) => category?.collectionIds.includes(collection.id))
+    .map((collection) => collection.name)
+    .join(", ")
 
   return (
     <SectionCard title={t("detail.details")}>
       <dl>
         <DetailRow label={t("fields.language")}>
           <LanguageBadge language={snippet.language} />
+        </DetailRow>
+        <DetailRow label={t("fields.collection")}>
+          {collectionNames ? (
+            <span
+              className="inline-flex max-w-full items-center gap-1.5"
+              title={collectionNames}
+            >
+              <LayersIcon
+                className="size-3.5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="truncate">{collectionNames}</span>
+            </span>
+          ) : (
+            "—"
+          )}
         </DetailRow>
         <DetailRow label={t("fields.category")}>
           {category ? (
@@ -69,16 +80,10 @@ export function SnippetDetailsCard({ snippet }: { snippet: ISnippet }) {
             "—"
           )}
         </DetailRow>
-        <DetailRow label={t("fields.framework")}>
-          {snippet.framework || "—"}
-        </DetailRow>
-        <DetailRow label={t("fields.visibility")}>
-          <Badge color="neutral">
-            <VisibilityIcon aria-hidden="true" />
-            {t(
-              `common:enums.visibility.${commonHelper.toEnumKey(snippet.visibility)}`
-            )}
-          </Badge>
+        <DetailRow label={t("fields.fileName")}>
+          <span className="font-mono text-xs break-all">
+            {snippet.fileName || "—"}
+          </span>
         </DetailRow>
         <DetailRow label={t("fields.slug")}>
           <span className="font-mono text-xs break-all">{snippet.slug}</span>
@@ -103,7 +108,7 @@ export function SnippetDetailsCard({ snippet }: { snippet: ISnippet }) {
 
 export function RelatedSnippetsCard({ snippet }: { snippet: ISnippet }) {
   const { t } = useTranslation("snippets")
-  const { data: related = [], isLoading } = useRelatedSnippets(snippet.id)
+  const { data: related = [], isLoading } = useRelatedSnippets(snippet)
 
   return (
     <SectionCard

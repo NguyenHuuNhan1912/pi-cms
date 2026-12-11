@@ -45,7 +45,23 @@ const filter = {
   gte: (value: string | number) => `gte.${value}`,
   lte: (value: string | number) => `lte.${value}`,
   isNull: () => "is.null",
+  notIn: (values: (string | number)[]) =>
+    `not.in.(${values.map((value) => quote(String(value))).join(",")})`,
 }
+
+/**
+ * The `or` query param:
+ * `or([["title", filter.ilike(k)], ["slug", filter.ilike(k)]])`
+ * → `(title.ilike.*k*,slug.ilike.*k*)`. Columns are written snake_case here
+ * (the interceptor only converts param keys, not values).
+ */
+const or = (conditions: [column: string, condition: string][]) =>
+  `(${conditions
+    .map(([column, condition]) => `${column}.${condition}`)
+    .join(",")})`
+
+/** Free text for `ilike` inside `or=(…)`: drops characters PostgREST parses. */
+const searchText = (value: string) => value.replace(/[,()*%"\\]/g, " ").trim()
 
 /** `{ column: "created_at", ascending: false }` → `created_at.desc`. */
 const order = (column: string, ascending = true) =>
@@ -55,5 +71,7 @@ export const supabaseHelper = {
   parseContentRange,
   toPagination,
   filter,
+  or,
+  searchText,
   order,
 }

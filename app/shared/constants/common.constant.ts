@@ -106,6 +106,62 @@ export const CODE_LANGUAGE_META: Record<ECodeLanguage, ICodeLanguageMeta> = {
     shiki: "angular-ts",
     tone: "error",
   },
+  [ECodeLanguage.Scss]: {
+    label: "SCSS",
+    short: "SCSS",
+    shiki: "scss",
+    tone: "secondary",
+  },
+  [ECodeLanguage.Go]: { label: "Go", short: "GO", shiki: "go", tone: "info" },
+  [ECodeLanguage.Java]: {
+    label: "Java",
+    short: "JAVA",
+    shiki: "java",
+    tone: "warning",
+  },
+  [ECodeLanguage.Php]: {
+    label: "PHP",
+    short: "PHP",
+    shiki: "php",
+    tone: "secondary",
+  },
+  [ECodeLanguage.C]: { label: "C", short: "C", shiki: "c", tone: "neutral" },
+  [ECodeLanguage.Cpp]: {
+    label: "C++",
+    short: "C++",
+    shiki: "cpp",
+    tone: "info",
+  },
+  [ECodeLanguage.CSharp]: {
+    label: "C#",
+    short: "C#",
+    shiki: "csharp",
+    tone: "secondary",
+  },
+  [ECodeLanguage.Rust]: {
+    label: "Rust",
+    short: "RS",
+    shiki: "rust",
+    tone: "warning",
+  },
+  [ECodeLanguage.Kotlin]: {
+    label: "Kotlin",
+    short: "KT",
+    shiki: "kotlin",
+    tone: "secondary",
+  },
+  [ECodeLanguage.Swift]: {
+    label: "Swift",
+    short: "SWIFT",
+    shiki: "swift",
+    tone: "error",
+  },
+  [ECodeLanguage.Dart]: {
+    label: "Dart",
+    short: "DART",
+    shiki: "dart",
+    tone: "info",
+  },
 }
 
 /** Badge tone per status; label comes from `enums.resourceStatus.*`. */

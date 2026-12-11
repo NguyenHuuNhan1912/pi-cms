@@ -1,19 +1,32 @@
 import {
-  MOCK_CATEGORIES,
-  MOCK_TAGS,
-  MOCK_USERS,
-} from "~/shared/constants/mock-common.constant"
+  useCategoryList,
+  useCollectionList,
+  useTagList,
+} from "~/hooks/apis/use-taxonomy-manage-api"
+import { MOCK_USERS } from "~/shared/constants/mock-common.constant"
 
 /**
- * Synchronous lookups for shared reference data (categories, tags, users).
- * TODO(assumption): become `useQuery` hooks once taxonomy endpoints exist.
+ * Shared reference data: categories, collections and tags come from
+ * Supabase (cached, same queries as the taxonomy page); empty while loading.
+ * TODO(assumption): `users` stay mock data for Tips / Components until a
+ * profiles table exists.
  */
 export function useLookups() {
+  const { data: categories = [], isLoading: categoriesLoading } =
+    useCategoryList()
+  const { data: collections = [], isLoading: collectionsLoading } =
+    useCollectionList()
+  const { data: tags = [] } = useTagList()
+
   return {
-    categories: MOCK_CATEGORIES,
-    tags: MOCK_TAGS,
+    categories,
+    collections,
+    tags,
     users: MOCK_USERS,
-    getCategory: (id: string) => MOCK_CATEGORIES.find((item) => item.id === id),
+    isLoading: categoriesLoading || collectionsLoading,
+    getCategory: (id: string) => categories.find((item) => item.id === id),
+    getCollection: (id: string | null | undefined) =>
+      id ? collections.find((item) => item.id === id) : undefined,
     getUser: (id: string) => MOCK_USERS.find((item) => item.id === id),
   }
 }

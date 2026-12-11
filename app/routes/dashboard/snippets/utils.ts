@@ -14,6 +14,17 @@ export const LANGUAGE_EXTENSION: Record<ECodeLanguage, string> = {
   [ECodeLanguage.Html]: "html",
   [ECodeLanguage.Vue]: "vue",
   [ECodeLanguage.Angular]: "ts",
+  [ECodeLanguage.Scss]: "scss",
+  [ECodeLanguage.Go]: "go",
+  [ECodeLanguage.Java]: "java",
+  [ECodeLanguage.Php]: "php",
+  [ECodeLanguage.C]: "c",
+  [ECodeLanguage.Cpp]: "cpp",
+  [ECodeLanguage.CSharp]: "cs",
+  [ECodeLanguage.Rust]: "rs",
+  [ECodeLanguage.Kotlin]: "kt",
+  [ECodeLanguage.Swift]: "swift",
+  [ECodeLanguage.Dart]: "dart",
 }
 
 /** `utils/formatCurrency.ts` → `formatCurrency.ts`. */
@@ -64,3 +75,11 @@ export const isTypingTarget = (target: EventTarget | null) => {
     ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)
   )
 }
+
+/** `example.tsx` for TypeScript (usage is usually JSX), else `example.<ext>`. */
+export const defaultUsageFileName = (language: ECodeLanguage) =>
+  `example.${language === ECodeLanguage.TypeScript ? "tsx" : LANGUAGE_EXTENSION[language]}`
+
+/** The usage example is stored without a file name: derive one for display. */
+export const usageLanguageOf = (language: ECodeLanguage) =>
+  languageFromFileName(defaultUsageFileName(language), language)

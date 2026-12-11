@@ -25,6 +25,7 @@ import { Skeleton } from "~/components/ui/skeleton"
 import { commonHelper } from "~/helpers/common.helper"
 import { dateHelper } from "~/helpers/date.helper"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
+import { usePermission } from "~/hooks/use-permission"
 import {
   useMoreTips,
   useTipCategories,
@@ -108,6 +109,7 @@ export default function DetailTipPage() {
   const { getCategory } = useTipCategories()
   const { vote } = useTipMutations()
   const [editing, setEditing] = useState(false)
+  const { canManage } = usePermission()
   const lang = i18n.resolvedLanguage ?? "en"
 
   useBreadcrumb(tip?.title)
@@ -208,14 +210,16 @@ export default function DetailTipPage() {
                   <LinkIcon aria-hidden="true" />
                   {t("actions.copyLink")}
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setEditing(true)}
-                >
-                  <PencilIcon aria-hidden="true" />
-                  {t("actions.edit")}
-                </Button>
+                {canManage && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditing(true)}
+                  >
+                    <PencilIcon aria-hidden="true" />
+                    {t("actions.edit")}
+                  </Button>
+                )}
               </div>
             </div>
 

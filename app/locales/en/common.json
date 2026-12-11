@@ -55,7 +55,9 @@
     "keyboardShortcuts": "Keyboard shortcuts",
     "myFavorites": "My favorites",
     "logout": "Log out",
-    "profileUnavailable": "Couldn't load your profile"
+    "profileUnavailable": "Couldn't load your profile",
+    "logoutConfirmTitle": "Sign out of PI-CMS?",
+    "logoutConfirmDescription": "You'll need to sign in again to continue."
   },
   "notifications": {
     "commented": "<b>{{name}}</b> commented on <b>{{target}}</b>",
@@ -86,6 +88,7 @@
     "copy": "Copy",
     "copied": "Copied!",
     "copyCode": "Copy code",
+    "format": "Format",
     "copyLink": "Copy link",
     "export": "Export",
     "import": "Import",
@@ -99,13 +102,16 @@
     "remove": "Remove",
     "upload": "Upload",
     "preview": "Preview",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "ok": "OK"
   },
   "toast": {
     "copied": "Copied to clipboard",
     "saved": "Changes saved",
     "deleted": "Deleted",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "copyFailed": "Couldn't copy. Please try again.",
+    "loggedOut": "Signed out"
   },
   "table": {
     "selected": "{{selected}} of {{total}} selected",
@@ -120,6 +126,14 @@
     "goToPage": "Go to page {{page}}",
     "selectAll": "Select all rows",
     "selectRow": "Select row"
+  },
+  "codeTheme": {
+    "label": "Code color theme"
+  },
+  "codeFormat": {
+    "hint": "Format code with Prettier (Shift+Alt+F)",
+    "failed": "Could not format: the code has a syntax error.",
+    "failedAt": "Could not format: syntax error on line {{line}}."
   },
   "time": {
     "minutesAgo": "{{count}} min ago",
@@ -199,5 +213,11 @@
   "loading": {
     "processing": "Processing…",
     "page": "Loading page…"
+  },
+  "empty": {
+    "noData": "No data yet."
+  },
+  "filters": {
+    "label": "Filters"
   }
 }

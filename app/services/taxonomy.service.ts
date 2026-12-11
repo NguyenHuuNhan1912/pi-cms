@@ -1,17 +1,22 @@
-import { mockError, mockResponse, newId } from "~/services/mock.helper"
-import {
-  MOCK_CATEGORIES,
-  MOCK_COLLECTIONS,
-  MOCK_TAGS,
-} from "~/shared/constants/mock-common.constant"
+import axiosClient from "~/configs/axios.config"
+import { commonHelper } from "~/helpers/common.helper"
+import { supabaseHelper } from "~/helpers/supabase.helper"
+import { SupabaseService } from "~/services/supabase.service"
+import { API_SUPABASE, SUPABASE_TABLE } from "~/shared/constants/api.constant"
 import type {
   ICategory,
+  ICategoryRow,
   ICollection,
+  ICollectionRow,
+  ITagRow,
   ITaxonomyTag,
   TCategoryPayload,
   TCollectionPayload,
   TTagPayload,
 } from "~/shared/models/taxonomy.model"
+
+const { filter, order } = supabaseHelper
+const TABLE = SUPABASE_TABLE
 
 /** Colors offered for categories and tags (data colors, not UI chrome). */
 export const TAXONOMY_COLORS = [
@@ -25,114 +30,225 @@ export const TAXONOMY_COLORS = [
   "#919EAB",
 ] as const
 
-// TODO(assumption): tag colors are not in the shared mock yet; the first eight match the design.
-const TAG_COLORS: Record<string, string> = {
-  typescript: "#006C9C",
-  react: "#00B8D9",
-  hooks: "#00A76F",
-  performance: "#FFAB00",
-  api: "#FFAB00",
-  css: "#8E33FF",
-  i18n: "#00A76F",
-  testing: "#FF5630",
+/** Errors raised here (not by PostgREST); read them with `errorHelper.getCode`. */
+export const TAXONOMY_ERROR = {
+  /** The category still has snippets (`snippets.category_id` is required). */
+  CATEGORY_IN_USE: "CATEGORY_IN_USE",
+} as const
+
+// ── Row → screen model ──
+
+const countOf = (embed?: { count: number }[]) => embed?.[0]?.count ?? 0
+
+const toCategory = (row: ICategoryRow): ICategory => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  description: row.description ?? "",
+  color: row.color || TAXONOMY_COLORS[TAXONOMY_COLORS.length - 1],
+  collectionIds: (row.collectionCategories ?? []).map(
+    (link) => link.collectionId
+  ),
+  resourceCount: countOf(row.snippets),
+})
+
+const toTag = (row: ITagRow, index = 0): ITaxonomyTag => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  // Tags created elsewhere may have no color: spread the palette
+  color: row.color || TAXONOMY_COLORS[index % TAXONOMY_COLORS.length],
+  resourceCount: countOf(row.snippetTags),
+})
+
+const toCollection = (row: ICollectionRow): ICollection => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  description: row.description ?? "",
+  categoryIds: (row.collectionCategories ?? []).map((link) => link.categoryId),
+  resourceCount: (row.collectionCategories ?? []).reduce(
+    (total, link) => total + countOf(link.categories?.snippets),
+    0
+  ),
+})
+
+// ── Requests ──
+
+/** Every row of a (short) taxonomy table; no paging. */
+const getAll = <TRow>(table: string, params: Record<string, string>) =>
+  axiosClient.get(API_SUPABASE.TABLE(table), { params }) as Promise<TRow[]>
+
+/** Snippets in a category (count only). */
+const countSnippetsIn = async (categoryId: string) => {
+  const { total } = (await axiosClient.get(API_SUPABASE.TABLE(TABLE.SNIPPETS), {
+    params: { select: "id", categoryId: filter.eq(categoryId), limit: 1 },
+    withCount: true,
+  })) as { total: number }
+  return total
 }
 
-const colorFor = (name: string, index: number) =>
-  TAG_COLORS[name] ?? TAXONOMY_COLORS[index % TAXONOMY_COLORS.length]
+type TLink = { collectionId: string; categoryId: string }
 
-// TODO(assumption): in-memory stores until the taxonomy endpoints exist.
-let categories: ICategory[] = structuredClone(MOCK_CATEGORIES)
-let tags: ITaxonomyTag[] = MOCK_TAGS.map((tag, index) => ({
-  ...tag,
-  color: colorFor(tag.name, index),
-}))
-let collections: ICollection[] = structuredClone(MOCK_COLLECTIONS)
+/** Adds collection ↔ category links; ones that already exist are skipped. */
+const addLinks = async (links: TLink[]) => {
+  if (links.length === 0) return
+  await axiosClient.post(
+    API_SUPABASE.TABLE(TABLE.COLLECTION_CATEGORIES),
+    links,
+    {
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    }
+  )
+}
 
-const notFound = () => mockError("Not found", 404)
+/** Removes the links matching `params` (PostgREST filters). */
+const removeLinks = (params: Record<string, string>) =>
+  axiosClient.delete(API_SUPABASE.TABLE(TABLE.COLLECTION_CATEGORIES), {
+    params,
+  })
+
+/** Makes `categoryIds` exactly the categories of a collection. */
+const setCategoriesOf = async (collectionId: string, categoryIds: string[]) => {
+  await removeLinks({
+    collectionId: filter.eq(collectionId),
+    ...(categoryIds.length > 0 && { categoryId: filter.notIn(categoryIds) }),
+  })
+  await addLinks(
+    categoryIds.map((categoryId) => ({ collectionId, categoryId }))
+  )
+}
+
+/** Makes `collectionIds` exactly the collections of a category. */
+const setCollectionsOf = async (
+  categoryId: string,
+  collectionIds: string[]
+) => {
+  await removeLinks({
+    categoryId: filter.eq(categoryId),
+    ...(collectionIds.length > 0 && {
+      collectionId: filter.notIn(collectionIds),
+    }),
+  })
+  await addLinks(
+    collectionIds.map((collectionId) => ({ collectionId, categoryId }))
+  )
+}
 
 export const TaxonomyService = {
   // Categories
-  GetListCategory: () => mockResponse(categories),
-  CreateCategory: (payload: TCategoryPayload) => {
-    if (categories.some((item) => item.slug === payload.slug)) {
-      return mockError("Slug already exists", 409)
-    }
-    const created: ICategory = { ...payload, id: newId("c"), resourceCount: 0 }
-    categories = [...categories, created]
-    return mockResponse(created)
+  GetListCategory: async (): Promise<ICategory[]> => {
+    const rows = await getAll<ICategoryRow>(TABLE.CATEGORIES, {
+      select: "*,snippets(count),collection_categories(collection_id)",
+      order: order("name"),
+    })
+    return rows.map(toCategory)
   },
-  UpdateCategory: (id: string, payload: TCategoryPayload) => {
-    const current = categories.find((item) => item.id === id)
-    if (!current) return notFound()
-    if (
-      categories.some((item) => item.id !== id && item.slug === payload.slug)
-    ) {
-      return mockError("Slug already exists", 409)
-    }
-    const updated = { ...current, ...payload }
-    categories = categories.map((item) => (item.id === id ? updated : item))
-    return mockResponse(updated)
+  CreateCategory: async ({
+    collectionIds,
+    ...payload
+  }: TCategoryPayload): Promise<ICategory> => {
+    const row = await SupabaseService.create<ICategoryRow>(
+      TABLE.CATEGORIES,
+      payload
+    )
+    await setCollectionsOf(row.id, collectionIds)
+    return { ...toCategory(row), collectionIds }
   },
-  DeleteCategory: (id: string) => {
-    categories = categories.filter((item) => item.id !== id)
-    return mockResponse({ id })
+  UpdateCategory: async (
+    id: string,
+    { collectionIds, ...payload }: TCategoryPayload
+  ): Promise<ICategory> => {
+    const row = await SupabaseService.update<ICategoryRow>(
+      TABLE.CATEGORIES,
+      id,
+      payload
+    )
+    await setCollectionsOf(id, collectionIds)
+    return { ...toCategory(row), collectionIds }
   },
-  /** Persists a new order: `ids` lists every category id. */
-  ReorderCategory: (ids: string[]) => {
-    const byId = new Map(categories.map((item) => [item.id, item]))
-    categories = ids.flatMap((id) => byId.get(id) ?? [])
-    return mockResponse(categories, 150)
+  /** Refused while snippets still use it (`snippets.category_id` is required). */
+  DeleteCategory: async (id: string) => {
+    const count = await countSnippetsIn(id)
+    if (count > 0) throw { code: TAXONOMY_ERROR.CATEGORY_IN_USE, count }
+    await removeLinks({ categoryId: filter.eq(id) })
+    await SupabaseService.remove(TABLE.CATEGORIES, id)
+    return { id }
   },
 
   // Tags
-  GetListTag: () => mockResponse(tags),
-  CreateTag: (payload: TTagPayload) => {
-    if (tags.some((item) => item.name === payload.name)) {
-      return mockError("Tag already exists", 409)
-    }
-    const created: ITaxonomyTag = {
-      ...payload,
-      id: newId("t"),
-      resourceCount: 0,
-    }
-    tags = [...tags, created]
-    return mockResponse(created)
+  GetListTag: async (): Promise<ITaxonomyTag[]> => {
+    const rows = await getAll<ITagRow>(TABLE.TAGS, {
+      select: "*,snippet_tags(count)",
+      order: order("name"),
+    })
+    return rows.map(toTag)
   },
-  UpdateTag: (id: string, payload: TTagPayload) => {
-    const current = tags.find((item) => item.id === id)
-    if (!current) return notFound()
-    if (tags.some((item) => item.id !== id && item.name === payload.name)) {
-      return mockError("Tag already exists", 409)
-    }
-    const updated = { ...current, ...payload }
-    tags = tags.map((item) => (item.id === id ? updated : item))
-    return mockResponse(updated)
-  },
-  DeleteTag: (id: string) => {
-    tags = tags.filter((item) => item.id !== id)
-    return mockResponse({ id })
+  CreateTag: async (payload: TTagPayload): Promise<ITaxonomyTag> =>
+    toTag(
+      await SupabaseService.create<ITagRow>(TABLE.TAGS, {
+        ...payload,
+        slug: commonHelper.slugify(payload.name),
+      })
+    ),
+  UpdateTag: async (id: string, payload: TTagPayload): Promise<ITaxonomyTag> =>
+    toTag(
+      await SupabaseService.update<ITagRow>(TABLE.TAGS, id, {
+        ...payload,
+        slug: commonHelper.slugify(payload.name),
+      })
+    ),
+  /** Untags its snippets first (`snippet_tags` has no cascade). */
+  DeleteTag: async (id: string) => {
+    await axiosClient.delete(API_SUPABASE.TABLE(TABLE.SNIPPET_TAGS), {
+      params: { tagId: filter.eq(id) },
+    })
+    await SupabaseService.remove(TABLE.TAGS, id)
+    return { id }
   },
 
   // Collections
-  GetListCollection: () => mockResponse(collections),
-  CreateCollection: (payload: TCollectionPayload) => {
-    const created: ICollection = {
-      ...payload,
-      id: newId("col"),
-      resourceCount: 0,
-    }
-    collections = [...collections, created]
-    return mockResponse(created)
+  GetListCollection: async (): Promise<ICollection[]> => {
+    const rows = await getAll<ICollectionRow>(TABLE.COLLECTIONS, {
+      select:
+        "*,collection_categories(category_id,categories(snippets(count)))",
+      order: order("name"),
+    })
+    return rows.map(toCollection)
   },
-  UpdateCollection: (id: string, payload: TCollectionPayload) => {
-    const current = collections.find((item) => item.id === id)
-    if (!current) return notFound()
-    const updated = { ...current, ...payload }
-    collections = collections.map((item) => (item.id === id ? updated : item))
-    return mockResponse(updated)
+  CreateCollection: async ({
+    categoryIds,
+    ...payload
+  }: TCollectionPayload): Promise<ICollection> => {
+    const row = await SupabaseService.create<ICollectionRow>(
+      TABLE.COLLECTIONS,
+      payload
+    )
+    await setCategoriesOf(row.id, categoryIds)
+    return { ...toCollection(row), categoryIds }
   },
-  DeleteCollection: (id: string) => {
-    collections = collections.filter((item) => item.id !== id)
-    return mockResponse({ id })
+  UpdateCollection: async (
+    id: string,
+    { categoryIds, ...payload }: TCollectionPayload
+  ): Promise<ICollection> => {
+    const row = await SupabaseService.update<ICollectionRow>(
+      TABLE.COLLECTIONS,
+      id,
+      payload
+    )
+    await setCategoriesOf(id, categoryIds)
+    return { ...toCollection(row), categoryIds }
+  },
+  /** Takes a category out of one collection (it stays in the others). */
+  RemoveCategoryFromCollection: (collectionId: string, categoryId: string) =>
+    removeLinks({
+      collectionId: filter.eq(collectionId),
+      categoryId: filter.eq(categoryId),
+    }),
+  /** Its categories (and their snippets) are kept, only the links go. */
+  DeleteCollection: async (id: string) => {
+    await removeLinks({ collectionId: filter.eq(id) })
+    await SupabaseService.remove(TABLE.COLLECTIONS, id)
+    return { id }
   },
 }

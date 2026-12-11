@@ -1,38 +1,11 @@
 import { cn } from "~/lib/utils"
-import { useEffect, useMemo, useState, type ReactNode } from "react"
-import type { ThemedToken } from "shiki/core"
+import { useMemo, type ReactNode } from "react"
 
 import { CopyButton } from "~/components/common/copy-button"
 import { LanguageBadge } from "~/components/common/resource-badges"
-import { CODE_THEME, getHighlighter } from "~/lib/shiki"
-import { CODE_LANGUAGE_META } from "~/shared/constants/common.constant"
+import { useCodeTokens } from "~/hooks/use-code-tokens"
 import type { ECodeLanguage } from "~/shared/enums/common.enum"
 import { useUiStore } from "~/stores/ui.store"
-
-/** Tokenized lines, or `null` while the highlighter loads. */
-function useHighlightedLines(code: string, language: ECodeLanguage) {
-  const [tokens, setTokens] = useState<ThemedToken[][] | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getHighlighter()
-      .then((highlighter) => {
-        if (!active) return
-        const lang = CODE_LANGUAGE_META[language].shiki
-        const result = highlighter.codeToTokens(code, {
-          lang: highlighter.getLoadedLanguages().includes(lang) ? lang : "text",
-          theme: CODE_THEME,
-        })
-        setTokens(result.tokens)
-      })
-      .catch(() => active && setTokens(null))
-    return () => {
-      active = false
-    }
-  }, [code, language])
-
-  return tokens
-}
 
 interface ICodeBlockProps {
   code: string
@@ -45,6 +18,8 @@ interface ICodeBlockProps {
   bare?: boolean
   /** Override the user's "Show line numbers" setting. */
   lineNumbers?: boolean
+  /** Code theme id (e.g. the snippet's); the user's setting when unset. */
+  theme?: string | null
   /** Lines to tint, 1-based. */
   highlightLines?: number[]
   maxHeight?: number | string
@@ -62,13 +37,16 @@ export function CodeBlock({
   lineNumbers,
   highlightLines,
   maxHeight,
+  theme,
   onCopied,
   className,
 }: ICodeBlockProps) {
   const showLineNumbersSetting = useUiStore((state) => state.showLineNumbers)
   const codeFontSize = useUiStore((state) => state.codeFontSize)
   const showLineNumbers = lineNumbers ?? showLineNumbersSetting
-  const tokens = useHighlightedLines(code, language)
+  const highlightedCode = useCodeTokens(code, language, theme)
+  const tokens = highlightedCode?.tokens
+  const surface = highlightedCode?.surface
   const plainLines = useMemo(() => code.split("\n"), [code])
   const highlighted = useMemo(() => new Set(highlightLines), [highlightLines])
 
@@ -94,11 +72,16 @@ export function CodeBlock({
         "overflow-hidden rounded-lg border border-code-border bg-code text-code-foreground",
         className
       )}
+      // The user's code theme, if not the app's own
+      style={surface?.body}
     >
       {/* Tokens inside resolve to their dark values on the dark surface */}
       <div className="dark">
         {!bare && (
-          <div className="flex h-11 items-center justify-between gap-3 border-b border-grey-500/16 bg-code-head ps-4 pe-2">
+          <div
+            className="flex h-11 items-center justify-between gap-3 border-b border-grey-500/16 bg-code-head ps-4 pe-2"
+            style={surface?.head}
+          >
             <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-grey-400">
               <LanguageBadge
                 language={language}

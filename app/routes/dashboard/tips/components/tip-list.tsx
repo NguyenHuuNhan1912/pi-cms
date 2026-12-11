@@ -1,5 +1,6 @@
 import { ClockIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import type { ColumnDef } from "@tanstack/react-table"
 import { Link, useNavigate } from "react-router"
 
 import {
@@ -8,19 +9,13 @@ import {
   TagList,
 } from "~/components/common/resource-badges"
 import { UserAvatar } from "~/components/common/user-avatar"
+import { TableCustom } from "~/components/customs/table-custom"
 import { Skeleton } from "~/components/ui/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table"
 import { dateHelper } from "~/helpers/date.helper"
 import { useLookups } from "~/hooks/apis/use-taxonomy-api"
 import { useTipCategories } from "~/hooks/apis/use-tip-api"
 import { PATHS } from "~/shared/constants/routes.constant"
+import type { TTableFeatures } from "~/shared/constants/table.constant"
 import type { ITip } from "~/shared/models/tip.model"
 
 import { TipActionsMenu } from "./tip-actions-menu"
@@ -28,13 +23,10 @@ import { TipActionsMenu } from "./tip-actions-menu"
 interface ITipListProps {
   tips: ITip[]
   loading?: boolean
-  onEdit: (tip: ITip) => void
-  onDelete: (tip: ITip) => void
+  /** Omitted for read-only users. */
+  onEdit?: (tip: ITip) => void
+  onDelete?: (tip: ITip) => void
 }
-
-// Plain size utilities: `cn` would drop custom `text-caption` next to a color
-const HEAD =
-  "h-auto px-3 py-2.5 text-xs leading-4 font-semibold text-muted-foreground"
 
 function useTipMeta() {
   const { i18n } = useTranslation()
@@ -70,158 +62,143 @@ export function TipList({ tips, loading, onEdit, onDelete }: ITipListProps) {
   const navigate = useNavigate()
   const { getUser, getCategory, formatUpdated } = useTipMeta()
 
-  if (loading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-12 w-full" />
-        ))}
-      </div>
-    )
-  }
+  const columns: ColumnDef<TTableFeatures, ITip>[] = [
+    {
+      id: "article",
+      header: () => t("table.article"),
+      meta: { skeleton: <Skeleton className="h-9 w-64" /> },
+      cell: ({ row: { original: tip } }) => (
+        <div className="max-w-[300px] min-w-0">
+          <Link
+            to={PATHS.TIP_DETAIL(tip.slug)}
+            className="block truncate font-semibold text-foreground hover:underline"
+          >
+            {tip.title}
+          </Link>
+          <span className="block truncate text-body-sm text-muted-foreground">
+            {tip.summary}
+          </span>
+        </div>
+      ),
+    },
+    {
+      id: "category",
+      header: () => t("table.category"),
+      cell: ({ row }) => {
+        const category = getCategory(row.original.categoryId)
+        return category ? (
+          <CategoryBadge name={category.name} color={category.color} />
+        ) : null
+      },
+    },
+    {
+      id: "tags",
+      header: () => t("table.tags"),
+      cell: ({ row }) => (
+        <TagList
+          tags={row.original.tags}
+          max={1}
+          className="flex-nowrap gap-1"
+        />
+      ),
+    },
+    {
+      id: "readingTime",
+      header: () => t("table.readingTime"),
+      cell: ({ row }) => <ReadingTime minutes={row.original.readingMinutes} />,
+    },
+    {
+      id: "author",
+      header: () => t("table.author"),
+      cell: ({ row }) => {
+        const author = getUser(row.original.authorId)
+        return author ? (
+          <span className="flex items-center gap-2">
+            <UserAvatar user={author} size="xs" />
+            <span className="text-body-sm">{author.name}</span>
+          </span>
+        ) : null
+      },
+    },
+    {
+      id: "updated",
+      header: () => t("table.updated"),
+      meta: { cellClassName: "text-[13px] leading-5 text-muted-foreground" },
+      cell: ({ row }) => formatUpdated(row.original.updatedAt),
+    },
+    {
+      id: "status",
+      header: () => t("table.status"),
+      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    },
+    {
+      id: "actions",
+      header: () => <span className="sr-only">{t("table.actions")}</span>,
+      meta: { className: "text-end" },
+      cell: ({ row: { original: tip } }) => (
+        <TipActionsMenu
+          tip={tip}
+          onEdit={onEdit && (() => onEdit(tip))}
+          onDelete={onDelete && (() => onDelete(tip))}
+        />
+      ),
+    },
+  ]
 
   return (
-    <>
-      <div className="hidden sm:block">
-        <Table className="min-w-[1040px] text-sm">
-          <TableHeader>
-            <TableRow className="border-border bg-muted hover:bg-muted">
-              <TableHead className={HEAD}>{t("table.article")}</TableHead>
-              <TableHead className={HEAD}>{t("table.category")}</TableHead>
-              <TableHead className={HEAD}>{t("table.tags")}</TableHead>
-              <TableHead className={HEAD}>{t("table.readingTime")}</TableHead>
-              <TableHead className={HEAD}>{t("table.author")}</TableHead>
-              <TableHead className={HEAD}>{t("table.updated")}</TableHead>
-              <TableHead className={HEAD}>{t("table.status")}</TableHead>
-              <TableHead className={HEAD}>
-                <span className="sr-only">{t("table.actions")}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tips.map((tip) => {
-              const category = getCategory(tip.categoryId)
-              const author = getUser(tip.authorId)
-              const href = PATHS.TIP_DETAIL(tip.slug)
-              return (
-                <TableRow
-                  key={tip.id}
-                  className="cursor-pointer border-border hover:bg-muted/50"
-                  onClick={(event) => {
-                    // Let the inner link and menu handle their own clicks
-                    if (
-                      (event.target as HTMLElement).closest(
-                        "a,button,[role=menu]"
-                      )
-                    )
-                      return
-                    navigate(href)
-                  }}
+    <TableCustom
+      columns={columns}
+      data={tips}
+      getRowId={(tip) => tip.id}
+      loading={loading}
+      skeletonRows={5}
+      tableClassName="min-w-[1040px]"
+      onRowClick={(tip) => navigate(PATHS.TIP_DETAIL(tip.slug))}
+      aria-label={t("listLabel")}
+      mobileClassName="divide-y divide-border"
+      renderMobileItem={(tip) => {
+        const category = getCategory(tip.categoryId)
+        const author = getUser(tip.authorId)
+        return (
+          <div className="flex flex-col gap-2.5 py-0.5">
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <Link
+                  to={PATHS.TIP_DETAIL(tip.slug)}
+                  className="block font-semibold text-foreground"
                 >
-                  <TableCell className="px-3 py-3.5">
-                    <div className="max-w-[300px] min-w-0">
-                      <Link
-                        to={href}
-                        className="block truncate font-semibold text-foreground hover:underline"
-                      >
-                        {tip.title}
-                      </Link>
-                      <span className="block truncate text-body-sm text-muted-foreground">
-                        {tip.summary}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5">
-                    {category && (
-                      <CategoryBadge
-                        name={category.name}
-                        color={category.color}
-                      />
-                    )}
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5">
-                    <TagList
-                      tags={tip.tags}
-                      max={1}
-                      className="flex-nowrap gap-1"
-                    />
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5">
-                    <ReadingTime minutes={tip.readingMinutes} />
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5">
-                    {author && (
-                      <span className="flex items-center gap-2">
-                        <UserAvatar user={author} size="xs" />
-                        <span className="text-body-sm">{author.name}</span>
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5 text-[13px] leading-5 text-muted-foreground">
-                    {formatUpdated(tip.updatedAt)}
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5">
-                    <StatusBadge status={tip.status} />
-                  </TableCell>
-                  <TableCell className="px-3 py-3.5 text-end">
-                    <TipActionsMenu
-                      tip={tip}
-                      onEdit={() => onEdit(tip)}
-                      onDelete={() => onDelete(tip)}
-                    />
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
-
-      <ul className="flex flex-col divide-y divide-border sm:hidden">
-        {tips.map((tip) => {
-          const category = getCategory(tip.categoryId)
-          const author = getUser(tip.authorId)
-          return (
-            <li key={tip.id} className="flex flex-col gap-2.5 px-4 py-4">
-              <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={PATHS.TIP_DETAIL(tip.slug)}
-                    className="block font-semibold text-foreground"
-                  >
-                    {tip.title}
-                  </Link>
-                  <p className="mt-0.5 text-body-sm text-muted-foreground">
-                    {tip.summary}
-                  </p>
-                </div>
-                <TipActionsMenu
-                  tip={tip}
-                  onEdit={() => onEdit(tip)}
-                  onDelete={() => onDelete(tip)}
-                />
+                  {tip.title}
+                </Link>
+                <p className="mt-0.5 text-body-sm text-muted-foreground">
+                  {tip.summary}
+                </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <StatusBadge status={tip.status} />
-                {category && (
-                  <CategoryBadge name={category.name} color={category.color} />
-                )}
-                <TagList tags={tip.tags} max={2} className="gap-1" />
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-muted-foreground">
-                {author && (
-                  <span className="flex items-center gap-2 text-foreground">
-                    <UserAvatar user={author} size="xs" />
-                    {author.name}
-                  </span>
-                )}
-                <ReadingTime minutes={tip.readingMinutes} />
-                <span>{formatUpdated(tip.updatedAt)}</span>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </>
+              <TipActionsMenu
+                tip={tip}
+                onEdit={onEdit && (() => onEdit(tip))}
+                onDelete={onDelete && (() => onDelete(tip))}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge status={tip.status} />
+              {category && (
+                <CategoryBadge name={category.name} color={category.color} />
+              )}
+              <TagList tags={tip.tags} max={2} className="gap-1" />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-muted-foreground">
+              {author && (
+                <span className="flex items-center gap-2 text-foreground">
+                  <UserAvatar user={author} size="xs" />
+                  {author.name}
+                </span>
+              )}
+              <ReadingTime minutes={tip.readingMinutes} />
+              <span>{formatUpdated(tip.updatedAt)}</span>
+            </div>
+          </div>
+        )
+      }}
+    />
   )
 }

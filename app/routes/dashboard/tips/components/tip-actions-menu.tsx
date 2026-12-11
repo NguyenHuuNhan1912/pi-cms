@@ -23,8 +23,9 @@ import type { ITip } from "~/shared/models/tip.model"
 
 interface ITipActionsMenuProps {
   tip: ITip
-  onEdit: () => void
-  onDelete: () => void
+  /** Omitted for read-only users. */
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
 /** Row menu: open, edit, copy link, delete. */
@@ -62,19 +63,25 @@ export function TipActionsMenu({
           <EyeIcon aria-hidden="true" />
           {t("actions.view")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={onEdit}>
-          <PencilIcon aria-hidden="true" />
-          {t("actions.edit")}
-        </DropdownMenuItem>
+        {onEdit && (
+          <DropdownMenuItem onClick={onEdit}>
+            <PencilIcon aria-hidden="true" />
+            {t("actions.edit")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={copyLink}>
           <LinkIcon aria-hidden="true" />
           {t("actions.copyLink")}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={onDelete}>
-          <Trash2Icon aria-hidden="true" />
-          {t("actions.delete")}
-        </DropdownMenuItem>
+        {onDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={onDelete}>
+              <Trash2Icon aria-hidden="true" />
+              {t("actions.delete")}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

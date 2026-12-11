@@ -14,9 +14,7 @@
   "tabs": {
     "label": "Snippet lists",
     "all": "All snippets",
-    "favorites": "Favorites",
-    "drafts": "Drafts",
-    "archived": "Archived"
+    "favorites": "Favorites"
   },
   "filters": {
     "searchPlaceholder": "Search by name, description or tag…",
@@ -32,7 +30,8 @@
     "noTags": "No tags found.",
     "clearTags": "Clear tags",
     "sort": "Sort",
-    "sortPrefix": "Sort:"
+    "sortPrefix": "Sort:",
+    "label": "Filter snippets"
   },
   "sort": {
     "updated": "Last updated",
@@ -47,7 +46,8 @@
     "language": "Language",
     "category": "Category",
     "tags": "Tags",
-    "updatedAt": "Updated at"
+    "updatedAt": "Updated at",
+    "createdBy": "Created by"
   },
   "empty": {
     "filteredTitle": "No snippets match your filters",
@@ -56,11 +56,7 @@
     "allTitle": "No snippets yet",
     "allDescription": "Add the first snippet your team copies every day.",
     "favoritesTitle": "No favorites yet",
-    "favoritesDescription": "Star a snippet to keep it one click away.",
-    "draftsTitle": "No drafts",
-    "draftsDescription": "Snippets you save as draft appear here.",
-    "archivedTitle": "Nothing archived",
-    "archivedDescription": "Archived snippets are hidden from lists and search."
+    "favoritesDescription": "Star a snippet to keep it one click away."
   },
   "delete": {
     "title": "Delete “{{name}}”?",
@@ -104,12 +100,12 @@
     "notesTitle": "Notes",
     "noUsage": "No usage example yet.",
     "noNotes": "No notes yet.",
-    "currentVersion": "Current",
     "details": "Details",
     "related": "Related snippets",
     "noRelated": "No related snippets yet.",
     "notFoundTitle": "Snippet not found",
-    "notFoundDescription": "It may have been deleted, or the link is wrong."
+    "notFoundDescription": "It may have been deleted, or the link is wrong.",
+    "createdBy": "Created by {{name}}"
   },
   "fields": {
     "name": "Snippet name",
@@ -123,6 +119,7 @@
     "language": "Language",
     "programmingLanguage": "Programming language",
     "category": "Category",
+    "collection": "Collection",
     "tags": "Tags",
     "visibility": "Visibility",
     "framework": "Framework",
@@ -159,6 +156,10 @@
     "notesHint": "One note per line. Wrap code in `backticks`.",
     "classification": "Classification",
     "categoryPlaceholder": "Select a category",
+    "noCollection": "Not in a collection",
+    "collectionPlaceholder": "Select a collection",
+    "categoryPickCollectionFirst": "Select a collection first",
+    "collectionEmpty": "This collection has no categories yet",
     "addTag": "Add tag",
     "addTagPlaceholder": "Add tag…",
     "tagsFull": "Tag limit reached",
@@ -189,6 +190,7 @@
     "descriptionMax": "Use 160 characters or fewer.",
     "codeRequired": "Add the snippet code.",
     "languageRequired": "Choose a programming language.",
+    "collectionRequired": "Choose a collection.",
     "categoryRequired": "Choose a category.",
     "tagsMax": "Use up to 6 tags."
   },
@@ -198,5 +200,8 @@
     "editDescription": "Your changes to this snippet will be lost.",
     "stay": "Keep editing",
     "leave": "Leave"
+  },
+  "author": {
+    "otherMember": "Other member"
   }
 }

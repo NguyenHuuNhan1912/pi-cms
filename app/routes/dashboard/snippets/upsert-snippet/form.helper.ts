@@ -1,23 +1,18 @@
 import type { TSnippetFormValues } from "~/helpers/schemas/snippet.schema"
-import { MOCK_CURRENT_USER } from "~/shared/constants/mock-common.constant"
-import {
-  ECodeLanguage,
-  EResourceStatus,
-  EVisibility,
-} from "~/shared/enums/common.enum"
+import { ECodeLanguage } from "~/shared/enums/common.enum"
+import { useUiStore } from "~/stores/ui.store"
 import type { ISnippet, TSnippetPayload } from "~/shared/models/snippet.model"
 
-import {
-  defaultFileName,
-  LANGUAGE_EXTENSION,
-  languageFromFileName,
-} from "../utils"
+import { defaultFileName } from "../utils"
 
-/** `example.tsx` for TypeScript (usage is usually JSX), else `example.<ext>`. */
-export const defaultUsageFileName = (language: ECodeLanguage) =>
-  `example.${language === ECodeLanguage.TypeScript ? "tsx" : LANGUAGE_EXTENSION[language]}`
-
-export function toFormValues(snippet?: ISnippet): TSnippetFormValues {
+/**
+ * @param collectionId the collection select value of the snippet's category
+ *   (see `collectionHelper.formValueOf`); ignored for a new snippet.
+ */
+export function toFormValues(
+  snippet?: ISnippet,
+  collectionId = ""
+): TSnippetFormValues {
   if (!snippet) {
     return {
       name: "",
@@ -26,13 +21,13 @@ export function toFormValues(snippet?: ISnippet): TSnippetFormValues {
       language: ECodeLanguage.TypeScript,
       fileName: "",
       code: "",
-      usageFileName: defaultUsageFileName(ECodeLanguage.TypeScript),
       usageCode: "",
       notes: "",
+      collectionId: "",
       categoryId: "",
       tags: [],
-      visibility: EVisibility.Team,
-      status: EResourceStatus.Draft,
+      // A new snippet starts in the author's current code theme
+      theme: useUiStore.getState().codeTheme,
     }
   }
   return {
@@ -42,23 +37,18 @@ export function toFormValues(snippet?: ISnippet): TSnippetFormValues {
     language: snippet.language,
     fileName: snippet.fileName,
     code: snippet.code,
-    usageFileName:
-      snippet.usage?.fileName ?? defaultUsageFileName(snippet.language),
-    usageCode: snippet.usage?.code ?? "",
+    usageCode: snippet.usage,
     notes: snippet.notes.join("\n"),
+    collectionId,
     categoryId: snippet.categoryId,
     tags: snippet.tags,
-    visibility: snippet.visibility,
-    status: snippet.status,
+    // Saved before themes existed: the author's current one
+    theme: snippet.theme ?? useUiStore.getState().codeTheme,
   }
 }
 
-export function toPayload(
-  values: TSnippetFormValues,
-  snippet?: ISnippet
-): TSnippetPayload {
+export function toPayload(values: TSnippetFormValues): TSnippetPayload {
   const name = values.name.trim()
-  const usageCode = values.usageCode.trim() ? values.usageCode : ""
   return {
     name,
     slug: values.slug.trim(),
@@ -66,31 +56,14 @@ export function toPayload(
     language: values.language,
     categoryId: values.categoryId,
     tags: values.tags,
-    status: values.status,
-    visibility: values.visibility,
-    // TODO(assumption): the signed-in user authors new snippets
-    authorId: snippet?.authorId ?? MOCK_CURRENT_USER.id,
+    theme: values.theme,
     fileName: values.fileName || defaultFileName(name, values.language),
     code: values.code,
-    usage: usageCode
-      ? {
-          description: snippet?.usage?.description ?? "",
-          fileName:
-            values.usageFileName || defaultUsageFileName(values.language),
-          language: languageFromFileName(values.usageFileName, values.language),
-          code: usageCode,
-        }
-      : undefined,
+    usage: values.usageCode.trim() ? values.usageCode : "",
     notes: values.notes
       .split("\n")
       .map((note) => note.trim())
       .filter(Boolean),
-    framework: snippet?.framework,
-    // Highlighted lines only make sense for the code they were picked for
-    highlightLines:
-      snippet && snippet.code === values.code
-        ? snippet.highlightLines
-        : undefined,
   }
 }
 
